@@ -16,7 +16,6 @@
   --separator: rgba(60, 60, 67, 0.29);
   --destructive: #ff3b30;
   --tabbar-bg: rgba(249, 249, 249, 0.94);
-  --navbar-bg: rgba(242, 242, 247, 0.94);
   --text-3: rgba(60, 60, 67, 0.3);    /* dritter Rang: Pfeile, Griffe */
   --fill: rgba(118, 118, 128, 0.12);  /* graue Füllung: Umschalter, Wochentage */
   --segment-on: #ffffff;
@@ -26,6 +25,7 @@
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --tabbar-h: 50px;
+  --navbar-h: 44px;
 
   color-scheme: light dark;
 }
@@ -40,7 +40,6 @@
     --separator: rgba(84, 84, 88, 0.65);
     --destructive: #ff453a;
     --tabbar-bg: rgba(22, 22, 22, 0.94);
-    --navbar-bg: rgba(0, 0, 0, 0.9);
     --text-3: rgba(235, 235, 245, 0.3);
     --fill: rgba(118, 118, 128, 0.24);
     --segment-on: #636366;
@@ -71,6 +70,21 @@ html, body {
 }
 
 button, input { font: inherit; color: inherit; }
+
+/* Deckender Streifen hinter der Statusleiste (Uhrzeit, Akku) – auf jeder
+   Seite. Grund: siehe Kommentar bei .navbar (iOS-26-Unschärfe oben).
+   In Safari ist --safe-top 0, dann ist der Streifen unsichtbar. */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--safe-top);
+  background: var(--bg);
+  z-index: 6;
+  pointer-events: none;
+}
 
 .icon {
   width: 24px; height: 24px;
@@ -310,33 +324,32 @@ a:focus-visible, button:focus-visible {
 
 /* ---------- Navigationsleiste der Unterseiten ---------- */
 
-.page.has-navbar { padding-top: 0; }
+/* Warum die Leiste so gebaut ist (iPhone-Home-Bildschirm-App, iOS 26):
+   iOS legt oben unter der Statusleiste einen Unschärfe-Effekt über die
+   Seite ("Scroll Edge Effect"). Darin lag die Schrift der Leiste und war
+   verschwommen. iOS lässt die Unschärfe weg und zeigt eine einfarbige
+   Fläche, wenn oben ein FEST angeheftetes Element (position: fixed) mit
+   DECKENDER Farbe liegt. "sticky" erkennt iOS dabei nicht, Milchglas
+   (halb durchsichtig) auch nicht – deshalb beides hier nicht.
+   Weil die feste Leiste über der Seite schwebt, bekommt die Seite oben
+   so viel Abstand, wie die Leiste hoch ist. */
+.page.has-navbar { padding-top: calc(var(--safe-top) + var(--navbar-h) + 8px); }
 
 .navbar {
-  position: sticky;              /* bleibt beim Scrollen oben stehen */
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 5;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 4px;
-  margin: 0 -16px 8px;
-  padding: var(--safe-top) 8px 0;
+  height: calc(var(--safe-top) + var(--navbar-h));
+  /* Seitlich bündig mit dem Inhalt (der ist höchstens 640px breit) */
+  padding: var(--safe-top) max(8px, calc(50% - 312px)) 0;
+  background: var(--bg);            /* deckend, siehe oben */
   border-bottom: 0.5px solid var(--separator);
-  isolation: isolate;            /* eigene Ebene für den Hintergrund unten */
-}
-
-/* Milchglas-Hintergrund als eigene Ebene HINTER der Schrift.
-   Liegt der Effekt direkt auf der Leiste, zeichnet Safari auf dem iPhone
-   auch die Schrift darin verschwommen und dunkler. */
-.navbar::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--navbar-bg);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
 }
 
 .nav-back {

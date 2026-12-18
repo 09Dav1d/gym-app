@@ -23,7 +23,9 @@
 - **18.12.2026:** Phase 3 gebaut (v0.2.0, Service Worker `gym-v3`): Plan-Tab mit Umschalter „Tage | Übungen“, Tage anlegen/umbenennen/Wochentage/löschen/sortieren, Übungen anlegen/ändern/archivieren/wiederherstellen/löschen (nur ohne Einträge), im Tag hinzufügen/entfernen/sortieren. Keine DB-Änderung nötig. Lokal mit dem Konto des Nutzers getestet (375×812, hell/dunkel, XSS-Name, Eingabeprüfung, alle DB-Änderungen per SQL kontrolliert); Testdaten danach wieder im Ausgangszustand.
 - **Offen:** Phase 3 auf dem iPhone testen (Nutzer) – besonders das Ziehen am Griff ≡. Neue Frage F-Plan-Offline (siehe `05-…`).
 - **18.12.2026:** Nutzer hat eigenen Plan angelegt (Push, Pull, Oberkörper). Rückmeldung vom iPhone: Schrift in der oberen Leiste verschwommen → behoben (v0.2.1, `gym-v4`, Milchglas hinter die Schrift). Neu A11 „aktuelles Gewicht pro Übung“: Migration 4 (`current_weight_kg`) eingespielt, Advisors ohne neue Hinweise, Feld im Übungsformular. Neu A12 „Nächstes Mal erhöhen“ (nur im Training) → Phase 4.
-- **Offen:** Fix der Leiste + Gewicht-Feld auf dem iPhone prüfen (Nutzer).
+- **18.12.2026:** Nutzer: Gewicht-Feld funktioniert ✅, Leiste aber immer noch verschwommen → zweiter Versuch v0.2.2 (`gym-v5`): Leiste fest angeheftet wie die Tab-Leiste.
+- **18.12.2026:** Nutzer fand heraus: Unschärfe nur in der Home-Bildschirm-App, nicht in Safari → Ursache iOS-26-Unschärfe unter der Statusleiste. v0.2.2 jetzt: feste, deckende Leiste + deckender Streifen hinter der Statusleiste auf allen Seiten (kein Milchglas oben).
+- **Offen:** Schärfe oben in der Home-Bildschirm-App prüfen (Nutzer).
 - **Nächster Schritt:** Phase 4 (Training eintragen), vorher F-Vorausfüllen, F-Plan-Offline, F-Aktuelles-Gewicht, F-Erhöhen klären. Aufwand mittel–hoch (Offline-Abgleich).
 
 ---
@@ -71,7 +73,7 @@
 - [x] Im Plan-Tag: Übung hinzufügen (vorhandene wählen oder neu anlegen), entfernen, per Ziehen sortieren
 - [x] Lokal getestet (eingebauter Browser, iPhone-Größe, hell/dunkel)
 - [ ] Nutzer: auf dem iPhone testen (Ziehen mit dem Finger!)
-- [x] Fix: Schrift in der oberen Leiste auf dem iPhone verschwommen (v0.2.1)
+- [ ] Fix: Schrift in der oberen Leiste auf dem iPhone verschwommen (v0.2.1 half nicht; v0.2.2: feste, deckende Leiste + Streifen hinter der Statusleiste) – Bestätigung vom Nutzer offen
 - [x] A11: aktuelles Gewicht pro Übung im Übungsformular (Migration 4)
 
 ## Phase 4 – Training eintragen (A3, A12)
