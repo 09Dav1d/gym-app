@@ -15,7 +15,7 @@
 | F-Accounts | Hast du einen GitHub-Account? Hast du schon Supabase-Projekte (Free-Plan erlaubt 2 aktive)? | | 🟡 Supabase: **eigenes Projekt „Gym App“ anlegen** (Claude) – 18.12. ✅ GitHub-Account **vorhanden** – 18.12. |
 | F-Teilen | Hat die zweite Person **eigene, getrennte Daten** (eigener Plan, eigene Gewichte, eigenes Widget)? Oder sollt ihr etwas gemeinsam sehen (z. B. gemeinsame Jahresansicht)? | getrennt (jede Person nur eigene Daten) | ✅ **Komplett getrennt** – 18.12. Ausnahme: optionaler gemeinsamer Häufigkeits-Überblick (A10, F-Gemeinsam) |
 | F-Gemeinsam | Gemeinsamer Überblick (A10): Was wird geteilt? Wer muss zustimmen? Wo verfügbar? | | ✅ **Nur Gym-Tage**; **beide** müssen einschalten (jederzeit abschaltbar); **in der App und im Widget**; Monat/Jahr ebenfalls in App **und** Widget – 18.12. |
-| F-Partnerwahl | Wie wählt man in der App die Person aus, mit der man Tage teilt? | E-Mail-Adresse der Person eingeben (keine Liste aller Konten sichtbar) | |
+| F-Partnerwahl | Wie wählt man in der App die Person aus, mit der man Tage teilt? | E-Mail-Adresse der Person eingeben (keine Liste aller Konten sichtbar) | ✅ **Per E-Mail-Adresse** – 18.12. |
 | F-Beide-Tage | Wie sieht ein Tag aus, an dem **beide** trainiert haben? | Nutzer will **Entwürfe sehen**: (a) dritte Mischfarbe, (b) Kästchen diagonal geteilt → in Phase 6 beide bauen und vergleichen | 🟡 Entwürfe zeigen |
 
 ## Vor Phase 2 klären

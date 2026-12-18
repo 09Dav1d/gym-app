@@ -12,7 +12,8 @@
 - **18.12.2026:** Phase 0 lokal erledigt (Git, Ordner, .gitignore, README).
 - **18.12.2026:** Repo öffentlich auf GitHub: https://github.com/09Dav1d/gym-app. Neue Anforderung: geschlossener Nutzerkreis (Registrierung aus).
 - **18.12.2026:** Daten komplett getrennt. Neu: Monats-/Jahresansicht (A9) und optionaler gemeinsamer Überblick mit zwei Farben (A10) – in App und Widget.
-- **Nächster Schritt:** F-Partnerwahl bestätigen → Phase 1 (Datenbank) auf Aufwand **hoch**.
+- **18.12.2026:** Partnerwahl per E-Mail bestätigt. Alle Fragen für Phase 1 geklärt.
+- **Nächster Schritt:** Phase 1 (Datenbank) – Aufwand **hoch**.
 
 ---
 

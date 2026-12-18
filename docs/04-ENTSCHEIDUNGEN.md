@@ -23,4 +23,5 @@
 | 18.12.2026 | Daten der Personen **komplett getrennt** | Wunsch des Nutzers |
 | 18.12.2026 | **Monats- oder Jahresansicht** wählbar – in App **und** Widget | Neue Idee des Nutzers (A9) |
 | 18.12.2026 | **Gemeinsamer Häufigkeits-Überblick** (zwei Farben), optional: nur Gym-Tage geteilt, beide müssen zustimmen, in App **und** Widget | Neue Idee des Nutzers (A10); Datenschutz: keine Gewichte/Übungen teilen |
+| 18.12.2026 | Partner für den gemeinsamen Überblick wird **per E-Mail-Adresse** ausgewählt (keine Kontenliste sichtbar) | Wunsch des Nutzers; Datenschutz |
 | 18.12.2026 | Plugins **supabase** und **frontend-design** installiert und werden genutzt | Wunsch des Nutzers: Plugins aktiv einsetzen |
