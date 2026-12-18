@@ -34,7 +34,7 @@
   Ideen für die nächste Sitzung: (a) Nutzer: unter Einstellungen prüfen, ob wirklich „Version 0.2.3“ läuft, iOS-Version nennen, Screenshot inkl. Statusleiste schicken; (b) Meta-Tag ganz entfernen statt `default` (Quellen: „remove or default“); (c) `manifest.webmanifest` prüfen – dort steht `theme_color: #007aff` (Blau!) und `background_color: #f2f2f7` (nur hell), `display: standalone`; (d) kleine Test-Seite mit mehreren Varianten bauen, die der Nutzer auf dem iPhone durchschalten kann (schneller als je ein Release); (e) Quellen erneut lesen: github.com/rexdotsh/ios-pwa-top-blur (WebKit-Regeln: festes Element, ≥ 90 % Breite, deckend, Prüfpunkt oben Mitte 4 px tief, Unschärfe reicht ca. 105 pt), quran-app.online/en/blog/ios-status-bar-blur.
 - **18.12.2026 (neue Sitzung):** Quellen erneut gelesen. Nach den dort beschriebenen WebKit-Regeln müsste unsere Leiste (fest, deckend, volle Breite, ganz oben, Dokument scrollt, kein `backdrop-filter`) die Unschärfe schon abschalten → Ursache unklar, deshalb kein weiteres Release auf Verdacht. Stattdessen **v0.2.4 (`gym-v7`): vorübergehende Testseite** `app/test-oben.html` (Link unter Einstellungen → „Test: Unschärfe oben“) mit 6 Varianten (Wie jetzt · Leiste rot · Ohne Streifen · Sticky · Tief · Nichts) und Messwerten (Home-Bildschirm-App ja/nein, iOS-Version, safe-area oben, Fenster-/Bildschirmgröße, Cache-Version). Lokal getestet.
 - **18.12.2026:** Nutzer: In v0.2.3 sind die **Unterseiten scharf** ✅ (Schrift liegt in der festen 44-px-Leiste). Nur die **Plan-Startseite** war noch verschwommen: „Bearbeiten“/„+“ lagen im normalen Seiteninhalt direkt unter dem nur 12 px hohen Streifen. → **v0.2.5 (`gym-v8`):** deckende feste Fläche oben jetzt auf **allen** Seiten 44 px hoch (`body::before`, auch in Safari), „Bearbeiten“/„+“ (`.toolbar`) fest angeheftet wie `.navbar`, alle Seiten oben gleicher Abstand (`.page`). Testseite `test-oben.html` + Link wieder gelöscht (nicht mehr nötig). Lokal geprüft (375×812, hell/dunkel).
-- **Offen (Nutzer):** v0.2.5 auf dem iPhone prüfen – Plan-Startseite und die anderen Tabs oben scharf?
+- **18.12.2026:** Nutzer hat v0.2.5 auf dem iPhone geprüft: **oben überall scharf** ✅ – Unschärfe-Problem erledigt.
 - **Danach:** Phase 4 – vorher F-Vorausfüllen, F-Plan-Offline, F-Aktuelles-Gewicht, F-Erhöhen klären.
 - **Nächster Schritt:** Phase 4 (Training eintragen), vorher F-Vorausfüllen, F-Plan-Offline, F-Aktuelles-Gewicht, F-Erhöhen klären. Aufwand mittel–hoch (Offline-Abgleich).
 
@@ -83,7 +83,7 @@
 - [x] Im Plan-Tag: Übung hinzufügen (vorhandene wählen oder neu anlegen), entfernen, per Ziehen sortieren
 - [x] Lokal getestet (eingebauter Browser, iPhone-Größe, hell/dunkel)
 - [ ] Nutzer: auf dem iPhone testen (Ziehen mit dem Finger!)
-- [ ] Fix: Schrift oben auf dem iPhone verschwommen – Unterseiten seit v0.2.3 scharf ✅; v0.2.5: 44-px-Leiste auch auf allen Hauptseiten – Bestätigung vom Nutzer offen
+- [x] Fix: Schrift oben auf dem iPhone verschwommen – gelöst in v0.2.5 (feste, deckende 44-px-Leiste oben auf allen Seiten), vom Nutzer bestätigt ✅
 - [x] A11: aktuelles Gewicht pro Übung im Übungsformular (Migration 4)
 
 ## Phase 4 – Training eintragen (A3, A12)
