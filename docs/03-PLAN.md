@@ -15,7 +15,8 @@
 - **18.12.2026:** Partnerwahl per E-Mail bestätigt. Alle Fragen für Phase 1 geklärt.
 - **18.12.2026:** Phase 1 Datenbank gebaut: 3 Migrationen eingespielt (7 Tabellen, RLS, Tage-Teilen), 16 Sicherheitstests bestanden (zurückgerollt, DB ist leer), Advisors geprüft.
 - **Hinweis:** Supabase-Plugin-Skills waren in der Sitzung nicht ladbar (Plugin nach Sitzungsstart aktiviert) → Doku über Context7 genutzt. In neuer Sitzung erneut versuchen.
-- **Nächster Schritt:** Nutzer: Registrierung abschalten + eigenes Konto anlegen (Anleitung im Chat). Danach Testdaten + SQL-Übungen (`docs/06-SQL-UEBUNGEN.md`), dann Phase 2.
+- **18.12.2026:** Registrierung abgeschaltet (per API geprüft: `signup_disabled`), Konto des Nutzers angelegt. Testdaten eingespielt (5 Übungen, 2 Plan-Tage, 23 Trainings 2.11.–18.12., alle mit `notes = 'TESTDATEN'`).
+- **Nächster Schritt:** Nutzer macht SQL-Übungen 1–4 (Claude gibt nur Hinweise). Danach Phase 2 (Aufwand mittel–hoch).
 
 ---
 
@@ -37,8 +38,9 @@
 - [x] Migration 1: Tabellen (`CREATE TABLE`) – mit Erklärung jeder Zeile
 - [x] Migration 2: Row Level Security + Policies
 - [x] Migration 3: Freigabe der Gym-Tage (`day_shares`) + Funktion „Tage der anderen Person“ (nur bei gegenseitiger Freigabe, nur Datum)
-- [ ] Selbst-Registrierung abschalten (Dashboard, macht der Nutzer mit Anleitung) + Konten manuell anlegen
-- [ ] Kleine Testdaten zum Ausprobieren (dein echter Plan kommt später über die App)
+- [x] Selbst-Registrierung abschalten + eigenes Konto angelegt (Konto der zweiten Person: später)
+- [x] Testdaten eingespielt (markiert mit `TESTDATEN`; Bankdrücken bleibt absichtlich lange auf 60 kg → Testfall für Phase 5)
+- [ ] **Vor echter Nutzung:** Testdaten löschen – `delete from public.workouts where notes = 'TESTDATEN'; delete from public.plan_days where name in ('Oberkörper','Unterkörper') and user_id = …; delete from public.exercises where notes = 'TESTDATEN';` (Claude macht das nach Rückfrage)
 - [x] Sicherheitstests (16 Fälle, zwei Test-Konten, zurückgerollt) – alle bestanden
 - [x] Supabase-Advisors prüfen (Sicherheit/Performance) – nur erwartete Hinweise, siehe `02-ARCHITEKTUR.md`
 - [ ] 🧠 SQL-Übungen 1–4 aus `docs/06-SQL-UEBUNGEN.md` (brauchen Testdaten)
