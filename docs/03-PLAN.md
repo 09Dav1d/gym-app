@@ -14,13 +14,15 @@
 - **18.12.2026:** Daten komplett getrennt. Neu: Monats-/Jahresansicht (A9) und optionaler gemeinsamer Überblick mit zwei Farben (A10) – in App und Widget.
 - **18.12.2026:** Partnerwahl per E-Mail bestätigt. Alle Fragen für Phase 1 geklärt.
 - **18.12.2026:** Phase 1 Datenbank gebaut: 3 Migrationen eingespielt (7 Tabellen, RLS, Tage-Teilen), 16 Sicherheitstests bestanden (zurückgerollt, DB ist leer), Advisors geprüft.
-- **Hinweis:** Supabase-Plugin-Skills waren in der Sitzung nicht ladbar (Plugin nach Sitzungsstart aktiviert) → Doku über Context7 genutzt. In neuer Sitzung erneut versuchen.
+- **Hinweis:** Supabase-Plugin-Skills waren in der Sitzung nicht ladbar (Plugin nach Sitzungsstart aktiviert) → Doku über Context7 genutzt. **18.12.: jetzt ladbar** (supabase + frontend-design geprüft).
 - **18.12.2026:** Registrierung abgeschaltet (per API geprüft: `signup_disabled`), Konto des Nutzers angelegt. Testdaten eingespielt (5 Übungen, 2 Plan-Tage, 23 Trainings 2.11.–18.12., alle mit `notes = 'TESTDATEN'`).
 - **18.12.2026:** Design geklärt (iPhone-Modus, Blau, „Gym“, Apple-Stil). Phase 2 gebaut: PWA (Manifest, Icons, Service Worker), Login, Tab-Leiste mit 4 Tabs (Platzhalter), lokal getestet (hell/dunkel, Offline-Cache, Eingabeprüfung). GitHub Pages per Actions: https://09dav1d.github.io/gym-app/
 - **18.12.2026:** Fix v0.1.1: schwarzer Balken unter der Tab-Leiste (iOS-Höhenfehler in Home-Bildschirm-Apps) – `html`-Mindesthöhe + verlängerter Leisten-Hintergrund; Updates laden jetzt sofort (Service Worker `gym-v2`). Vom Nutzer auf dem iPhone bestätigt: Balken weg ✅.
 - **Offen:** SQL-Übungen 1–4 (Nutzer, jederzeit). Login + „Zum Home-Bildschirm“ auf dem iPhone testen (Nutzer).
 - **18.12.2026:** Phase-3-Fragen geklärt: ein Plan, Sortieren per Ziehen, Übungen zentral + im Plan-Tag anlegbar.
-- **Nächster Schritt:** Phase 3 (Plan & Übungen), Aufwand mittel.
+- **18.12.2026:** Phase 3 gebaut (v0.2.0, Service Worker `gym-v3`): Plan-Tab mit Umschalter „Tage | Übungen“, Tage anlegen/umbenennen/Wochentage/löschen/sortieren, Übungen anlegen/ändern/archivieren/wiederherstellen/löschen (nur ohne Einträge), im Tag hinzufügen/entfernen/sortieren. Keine DB-Änderung nötig. Lokal mit dem Konto des Nutzers getestet (375×812, hell/dunkel, XSS-Name, Eingabeprüfung, alle DB-Änderungen per SQL kontrolliert); Testdaten danach wieder im Ausgangszustand.
+- **Offen:** Phase 3 auf dem iPhone testen (Nutzer) – besonders das Ziehen am Griff ≡. Neue Frage F-Plan-Offline (siehe `05-…`).
+- **Nächster Schritt:** Phase 4 (Training eintragen), vorher F-Vorausfüllen + F-Plan-Offline klären. Aufwand mittel–hoch (Offline-Abgleich).
 
 ---
 
@@ -62,13 +64,16 @@
 ## Phase 3 – Trainingsplan & Übungen (A1, A2)
 **Aufwand:** mittel · **Tools:** frontend-design, eingebauter Browser
 
-- [ ] Übungen anlegen, umbenennen, ändern (Art, Wdh.-Bereich, Sätze, Steigerung), archivieren – zentrale Übungsliste
-- [ ] Plan-Tage anlegen, umbenennen, Wochentage wählen, löschen, per Ziehen sortieren
-- [ ] Im Plan-Tag: Übung hinzufügen (vorhandene wählen oder neu anlegen), entfernen, per Ziehen sortieren
+- [x] Übungen anlegen, umbenennen, ändern (Art, Wdh.-Bereich, Sätze, Steigerung), archivieren – zentrale Übungsliste (+ wiederherstellen, löschen nur ohne Einträge)
+- [x] Plan-Tage anlegen, umbenennen, Wochentage wählen, löschen, per Ziehen sortieren
+- [x] Im Plan-Tag: Übung hinzufügen (vorhandene wählen oder neu anlegen), entfernen, per Ziehen sortieren
+- [x] Lokal getestet (eingebauter Browser, iPhone-Größe, hell/dunkel)
+- [ ] Nutzer: auf dem iPhone testen (Ziehen mit dem Finger!)
 
 ## Phase 4 – Training eintragen (A3)
 **Aufwand:** mittel · **Tools:** frontend-design, eingebauter Browser
 
+- [ ] Plan + Übungen offline verfügbar machen (zum Eintragen ohne Empfang nötig) – Umfang siehe F-Plan-Offline
 - [ ] Training starten (Plan-Tag wählen) und pro Übung Gewicht + Sätze × Wdh. eintragen
 - [ ] Offline speichern (IndexedDB) + automatischer Abgleich mit Supabase bei Empfang
 - [ ] Anzeige „nicht synchronisiert“, solange etwas nur lokal liegt

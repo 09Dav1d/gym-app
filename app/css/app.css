@@ -16,6 +16,11 @@
   --separator: rgba(60, 60, 67, 0.29);
   --destructive: #ff3b30;
   --tabbar-bg: rgba(249, 249, 249, 0.94);
+  --navbar-bg: rgba(242, 242, 247, 0.94);
+  --text-3: rgba(60, 60, 67, 0.3);    /* dritter Rang: Pfeile, Griffe */
+  --fill: rgba(118, 118, 128, 0.12);  /* graue Füllung: Umschalter, Wochentage */
+  --segment-on: #ffffff;
+  --pressed: #d1d1d6;                 /* Zeile beim Antippen */
   --radius: 10px;
 
   --safe-top: env(safe-area-inset-top, 0px);
@@ -35,6 +40,11 @@
     --separator: rgba(84, 84, 88, 0.65);
     --destructive: #ff453a;
     --tabbar-bg: rgba(22, 22, 22, 0.94);
+    --navbar-bg: rgba(0, 0, 0, 0.9);
+    --text-3: rgba(235, 235, 245, 0.3);
+    --fill: rgba(118, 118, 128, 0.24);
+    --segment-on: #636366;
+    --pressed: #3a3a3c;
   }
 }
 
@@ -119,8 +129,10 @@ button, input { font: inherit; color: inherit; }
   text-align: left;
 }
 
-/* Trennlinie zwischen Zeilen (nicht nach der letzten) */
-.row + .row::before {
+/* Trennlinie zwischen Zeilen (nicht nach der letzten). Die zweite Regel:
+   Zeile direkt nach einer sortierbaren Liste ("Übung hinzufügen"). */
+.row + .row::before,
+.sortable:not(:empty) + .row::before {
   content: "";
   position: absolute;
   top: 0; left: 16px; right: 0;
@@ -140,7 +152,7 @@ button, input { font: inherit; color: inherit; }
   font-size: 17px;              /* ≥16px verhindert Auto-Zoom auf dem iPhone */
 }
 
-.row-button { justify-content: center; cursor: pointer; }
+.row-button { justify-content: center; color: var(--accent); cursor: pointer; }
 .row-button.destructive { color: var(--destructive); }
 .row-button:active { background: var(--separator); }
 
@@ -249,3 +261,265 @@ button, input { font: inherit; color: inherit; }
 /* ---------- Ladebildschirm ---------- */
 
 .splash { min-height: 100dvh; background: var(--bg); }
+
+/* =====================================================================
+   Phase 3: Plan-Tab
+   ===================================================================== */
+
+/* Sichtbarer Rahmen, wenn man mit der Tastatur navigiert.
+   (Eingabefelder nicht: dort zeigt der blinkende Cursor schon, wo man ist.) */
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* ---------- Knöpfe oben ---------- */
+
+/* Zeile über dem großen Titel ("Bearbeiten" links, "+" rechts) */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 44px;
+  margin: -8px -8px -4px;
+}
+
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 17px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.link-button.strong { font-weight: 600; }
+.link-button:disabled { opacity: 0.4; }
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--accent);
+}
+.icon-button .icon { width: 26px; height: 26px; stroke-width: 2; }
+
+/* ---------- Navigationsleiste der Unterseiten ---------- */
+
+.page.has-navbar { padding-top: 0; }
+
+.navbar {
+  position: sticky;              /* bleibt beim Scrollen oben stehen */
+  top: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  margin: 0 -16px 8px;
+  padding: var(--safe-top) 8px 0;
+  background: var(--navbar-bg);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.nav-back {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 44px;
+  color: var(--accent);
+  text-decoration: none;
+}
+.nav-back .icon { flex: none; width: 22px; height: 22px; stroke-width: 2.4; }
+.nav-back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.nav-title {
+  margin: 0;
+  max-width: 44vw;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-action { justify-self: end; }
+
+/* ---------- Umschalter (Segmented Control) ---------- */
+
+.segmented {
+  display: flex;
+  padding: 2px;
+  margin-bottom: 20px;
+  border-radius: 9px;
+  background: var(--fill);
+}
+.segmented > * {
+  flex: 1;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.segmented > .selected {
+  background: var(--segment-on);
+  font-weight: 600;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
+}
+
+/* ---------- Listenzeilen mit zwei Textzeilen ---------- */
+
+.row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 0;
+}
+.row-title, .row-subtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-subtitle { font-size: 15px; color: var(--text-2); }
+
+.row-link, .row-action, .row-pick {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.row-link:active, .row-action:active, .row-pick:active { background: var(--pressed); }
+.row-link > .icon { flex: none; width: 16px; height: 16px; color: var(--text-3); stroke-width: 2.6; }
+
+.row-action { color: var(--accent); }
+.row-action .icon { width: 22px; height: 22px; stroke-width: 2.2; }
+
+.row-pick > .icon { flex: none; width: 22px; height: 22px; color: var(--accent); stroke-width: 2.2; }
+.row-pick:disabled { opacity: 0.5; }
+
+.group.archived .row-title { color: var(--text-2); }
+
+/* ---------- Bearbeiten-Modus: entfernen + ziehen ---------- */
+
+/* 44 px Tippfläche, sichtbar ist nur der rote Kreis darin */
+.remove-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 -10px 0 -12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.remove-button span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--destructive);
+  color: #fff;
+}
+.remove-button .icon { width: 16px; height: 16px; stroke-width: 3; }
+
+.drag-handle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -12px;
+  color: var(--text-3);
+  touch-action: none;            /* Ziehen statt Seite scrollen */
+  cursor: grab;
+}
+
+.sorting { -webkit-user-select: none; user-select: none; }
+.sorting .row { transition: transform 0.2s ease; }
+.sorting .row.dragging {
+  z-index: 2;
+  transition: none;
+  background: var(--card);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  cursor: grabbing;
+}
+
+/* ---------- Wochentage ---------- */
+
+.weekdays {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px 12px;
+}
+.weekday {
+  flex: 1;
+  max-width: 42px;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.weekday[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 600; }
+
+/* ---------- Zahlenfelder ---------- */
+
+.row input.num { text-align: right; }
+.range {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--text-2);
+}
+.row .range input.num { flex: none; width: 48px; text-align: center; color: var(--text); }
+.unit { color: var(--text-2); }
+
+/* ---------- Hinweise unter Gruppen ---------- */
+
+.footnote.left { text-align: left; margin: -12px 16px 20px; }
+.empty.small { padding: 40px 16px; }
+
+/* ---------- Kurze Meldung unten ---------- */
+
+.toast {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 12px);
+  z-index: 20;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(40, 40, 40, 0.94);
+  color: #fff;
+  font-size: 15px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .toast, .sorting .row { transition: none; }
+}

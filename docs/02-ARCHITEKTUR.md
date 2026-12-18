@@ -46,10 +46,13 @@ app/
    ├─ app.js               Start, Login-Weiche, Hash-Router (#/plan …)
    ├─ config.js            Supabase-URL + publishable Key (öffentlich, ok)
    ├─ supabase.js          supabase-js 2.120.1 vom CDN jsDelivr (fest gepinnt)
-   ├─ ui.js                esc() gegen XSS, SVG-Icons
-   └─ views/               login.js, tabs.js
+   ├─ ui.js                esc() gegen XSS, SVG-Icons, toast(), errorText(), href()
+   ├─ data.js              alle Abfragen für Plan-Tage + Übungen (Phase 3)
+   ├─ sortable.js          Sortieren per Ziehen am Griff ≡ (Pointer Events, ohne Bibliothek)
+   └─ views/               login.js, tabs.js, plan.js (Plan-Tab mit Unterseiten)
 ```
 
+- **Adressen (Hash-Router):** `#/<tab>/<unterseite…>`, z. B. `#/plan/tag/<id>/uebung/<id>`. `tabs.js` zerlegt die Adresse, `plan.js` zeichnet die passende Unterseite. Plan-Änderungen gehen direkt an Supabase (brauchen Internet).
 - **Kein Build-Tool**, Vanilla JS mit ES-Modulen ✅ (bewährt, Nutzer hat nicht widersprochen).
 - **Service Worker:** App-Dateien + supabase-js „stale-while-revalidate“ (sofort aus Cache, im Hintergrund aktualisieren → neue Version erst beim **nächsten** Öffnen sichtbar). Supabase-API-Anfragen werden **nicht** gecacht.
 - **Hosting:** https://09dav1d.github.io/gym-app/ – GitHub Actions veröffentlicht bei jedem Push auf `main` (nur Änderungen in `app/`).

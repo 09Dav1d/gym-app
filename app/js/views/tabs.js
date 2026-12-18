@@ -1,9 +1,10 @@
 // Grundgerüst der App: Inhalt oben, Tab-Leiste unten (wie bei Apple-Apps).
-// Die Inhalte der Tabs sind noch Platzhalter – sie kommen in den
-// nächsten Phasen (siehe docs/03-PLAN.md).
+// Fertig: Plan (Phase 3) und Einstellungen. Training und Übersicht sind
+// noch Platzhalter (siehe docs/03-PLAN.md).
 
 import { supabase } from '../supabase.js';
 import { esc, icon } from '../ui.js';
+import { renderPlan } from './plan.js';
 
 const TABS = [
   { id: 'training',      title: 'Training',      phase: 'Phase 4: Training eintragen' },
@@ -13,14 +14,16 @@ const TABS = [
 ];
 
 export function renderTabs(root, user) {
-  // Aktiven Tab aus der Adresse lesen, z. B. "#/plan" → "plan"
-  const id = location.hash.replace('#/', '');
+  // Adresse zerlegen, z. B. "#/plan/tag/123" → ["plan", "tag", "123"].
+  // Der erste Teil ist der Tab, der Rest die Unterseite darin.
+  const [id, ...rest] = location.hash.replace(/^#\/?/, '').split('/').map(safeDecode);
   const active = TABS.find((t) => t.id === id) ?? TABS[0];
 
   root.innerHTML = `
-    <main class="page">
-      <h1 class="large-title">${esc(active.title)}</h1>
-      ${active.id === 'einstellungen' ? settingsContent(user) : placeholder(active)}
+    <main class="page" id="page">
+      ${active.id === 'plan' ? '' : `<h1 class="large-title">${esc(active.title)}</h1>`}
+      ${active.id === 'einstellungen' ? settingsContent(user)
+        : active.id === 'plan' ? '' : placeholder(active)}
     </main>
 
     <nav class="tabbar">
@@ -32,6 +35,9 @@ export function renderTabs(root, user) {
         </a>`).join('')}
     </nav>
   `;
+
+  // Der Plan-Tab zeichnet seinen Inhalt selbst (lädt Daten aus Supabase)
+  if (active.id === 'plan') renderPlan(root.querySelector('#page'), rest);
 
   const logout = root.querySelector('#logout');
   if (logout) {
@@ -65,5 +71,14 @@ function settingsContent(user) {
       <button class="row row-button destructive" id="logout" type="button">Abmelden</button>
     </div>
 
-    <p class="footnote">Gym · Version 0.1.1 (Phase 2)</p>`;
+    <p class="footnote">Gym · Version 0.2.0 (Phase 3)</p>`;
+}
+
+// Kaputte Adressen (z. B. "%E0") sollen die App nicht abstürzen lassen
+function safeDecode(part) {
+  try {
+    return decodeURIComponent(part);
+  } catch {
+    return '';
+  }
 }

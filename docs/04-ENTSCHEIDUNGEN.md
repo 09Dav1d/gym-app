@@ -34,3 +34,6 @@
 | 18.12.2026 | Reihenfolge per **Ziehen** (Bearbeiten-Modus mit Griff ≡, wie iOS) | Nutzer |
 | 18.12.2026 | Übungen: zentrale Liste **und** „Übung hinzufügen“ im Plan-Tag (vorhandene wählen oder neu anlegen); eine Übung kann an mehreren Tagen vorkommen | Nutzer; Verlauf bleibt pro Übung erhalten |
 | 18.12.2026 | Plugins **supabase** und **frontend-design** installiert und werden genutzt | Wunsch des Nutzers: Plugins aktiv einsetzen |
+| 18.12.2026 | **Archivieren** einer Übung entfernt sie automatisch aus allen Plan-Tagen; Wiederherstellen fügt sie nicht automatisch wieder ein | Nutzer; alte Trainings behalten die Übung |
+| 18.12.2026 | Übungsliste im Plan-Tab über **Umschalter „Tage \| Übungen“** oben | Nutzer; iOS-typisch |
+| 18.12.2026 | **Endgültig löschen** nur für Übungen ohne Trainings-Einträge (z. B. Tippfehler), sonst nur archivieren | Nutzer; die DB verhindert das Löschen mit Einträgen zusätzlich (`on delete restrict`) |

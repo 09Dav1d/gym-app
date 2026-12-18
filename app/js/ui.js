@@ -20,6 +20,49 @@ const ICON_PATHS = {
   einstellungen: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
 };
 
+// Kleine Symbole für Listen und Navigation
+Object.assign(ICON_PATHS, {
+  back: '<path d="M15 4l-8 8 8 8"/>',
+  chevron: '<path d="M9 5l7 7-7 7"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  grip: '<path d="M4 8h16M4 12h16M4 16h16"/>',
+  minus: '<path d="M7 12h10"/>',
+});
+
 export function icon(name) {
   return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[name] ?? ''}</svg>`;
+}
+
+// Kurze Meldung unten am Bildschirm, verschwindet nach ein paar Sekunden.
+// role="alert" sorgt dafür, dass VoiceOver sie vorliest.
+export function toast(message) {
+  let el = document.querySelector('.toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.className = 'toast';
+    el.setAttribute('role', 'alert');
+    document.body.append(el);
+  }
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(el.timer);
+  el.timer = setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+// Fehler von Supabase/Postgres in verständliches Deutsch übersetzen.
+// Die Codes sind Postgres-Fehlernummern (z. B. 23505 = "gibt es schon").
+export function errorText(error) {
+  if (!navigator.onLine) return 'Keine Internetverbindung. Der Plan braucht im Moment Internet.';
+  switch (error?.code) {
+    case '23503': return 'Diese Übung hat Trainings-Einträge. Du kannst sie nur archivieren.';
+    case '23505': return 'Diese Übung ist schon in diesem Tag.';
+    case '23514': return 'Ein Wert ist ungültig. Bitte die Eingaben prüfen.';
+    case '22P02': return 'Nicht gefunden.';
+  }
+  return 'Das hat nicht geklappt. Bitte später erneut versuchen.';
+}
+
+// Sichere Links: nur eigene IDs (UUIDs) in Adressen einsetzen
+export function href(...parts) {
+  return '#/' + parts.map((p) => encodeURIComponent(p)).join('/');
 }
