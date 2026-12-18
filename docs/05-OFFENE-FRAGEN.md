@@ -13,7 +13,10 @@
 | F-Hosting | GitHub Pages ist nur mit **öffentlichem** Repo kostenlos (Code sichtbar, deine Daten nicht). Alternative: Cloudflare Pages mit privatem Repo (zusätzlicher Account). | | ✅ **GitHub Pages, öffentlich** – 18.12. |
 | F-Login | Login mit E-Mail + Passwort ok? | ja (siehe Architektur) | ✅ **E-Mail + Passwort** – 18.12. |
 | F-Accounts | Hast du einen GitHub-Account? Hast du schon Supabase-Projekte (Free-Plan erlaubt 2 aktive)? | | 🟡 Supabase: **eigenes Projekt „Gym App“ anlegen** (Claude) – 18.12. ✅ GitHub-Account **vorhanden** – 18.12. |
-| F-Teilen | Hat die zweite Person **eigene, getrennte Daten** (eigener Plan, eigene Gewichte, eigenes Widget)? Oder sollt ihr etwas gemeinsam sehen (z. B. gemeinsame Jahresansicht)? | getrennt (jede Person nur eigene Daten) | |
+| F-Teilen | Hat die zweite Person **eigene, getrennte Daten** (eigener Plan, eigene Gewichte, eigenes Widget)? Oder sollt ihr etwas gemeinsam sehen (z. B. gemeinsame Jahresansicht)? | getrennt (jede Person nur eigene Daten) | ✅ **Komplett getrennt** – 18.12. Ausnahme: optionaler gemeinsamer Häufigkeits-Überblick (A10, F-Gemeinsam) |
+| F-Gemeinsam | Gemeinsamer Überblick (A10): Was wird geteilt? Wer muss zustimmen? Wo verfügbar? | | ✅ **Nur Gym-Tage**; **beide** müssen einschalten (jederzeit abschaltbar); **in der App und im Widget**; Monat/Jahr ebenfalls in App **und** Widget – 18.12. |
+| F-Partnerwahl | Wie wählt man in der App die Person aus, mit der man Tage teilt? | E-Mail-Adresse der Person eingeben (keine Liste aller Konten sichtbar) | |
+| F-Beide-Tage | Wie sieht ein Tag aus, an dem **beide** trainiert haben? | Nutzer will **Entwürfe sehen**: (a) dritte Mischfarbe, (b) Kästchen diagonal geteilt → in Phase 6 beide bauen und vergleichen | 🟡 Entwürfe zeigen |
 
 ## Vor Phase 2 klären
 
@@ -28,7 +31,7 @@
 |---|---|---|---|
 | F-Progression | Wiederholungsbereich-Standard (z. B. 8–12)? Steigerungsschritt (2,5 kg / 1,25 kg / je Übung)? Ab wann „zu lange“? **Neu wegen F-Logging:** Trägst du die *geschafften* Wiederholungen ein (z. B. „3×12 geschafft“) oder nur das Ziel? Davon hängt ab, ob die App „Ziel erreicht → steigern“ erkennen kann oder nur nach Zeit erinnert. | Double Progression, pro Übung einstellbar, Hinweis nach ca. 3 Wochen gleicher Last (umgerechnet in Einheiten) | |
 | F-Vorausfüllen | Beim Training die letzten Werte vorausfüllen? | ja | |
-| F-Heatmap | Zählt jeder Tag mit eingetragenem Training als Gym-Tag? Nur an/aus oder Farbabstufung? Kalenderjahr oder letzte 365 Tage? | | |
+| F-Heatmap | Zählt jeder Tag mit eingetragenem Training als Gym-Tag? Nur an/aus oder Farbabstufung? Kalenderjahr oder letzte 365 Tage? Monatsansicht: Kalender-Monat oder letzte 30 Tage? Farben für dich / die andere Person? | | |
 | F-Widget | Welche Widget-Größe (klein/mittel/groß)? Auch Sperrbildschirm? (Ein ganzes Jahr = 365 Kästchen passt nur in mittel/groß gut) | | |
 | F-Erinnerung | Uhrzeit der Erinnerung? Nur an Plan-Tagen? Steigerungs-Hinweis auch als Mitteilung oder nur in der App? | | |
 | F-Extras | Willst du zusätzlich z. B. Gewichtsverlauf-Diagramme, Notizen, Pausentimer? (Nicht angefragt – nur bauen, wenn du ja sagst) | | |

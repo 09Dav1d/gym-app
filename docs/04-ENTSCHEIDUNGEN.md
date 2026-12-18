@@ -20,4 +20,7 @@
 | 18.12.2026 | Eigenes Supabase-Projekt **„Gym App“** (Ref `cbskkulpekuflylprfkt`, eu-central-1, Free-Plan, 0 $/Monat) | Wunsch des Nutzers; angelegt von Claude |
 | 18.12.2026 | Übungsarten (pro Übung wählbar): **Gewicht (kg)**, **Körpergewicht** (+ optional Zusatzgewicht), **Cardio** (Dauer/Distanz) | Wunsch des Nutzers; keine Maschinen-Stufen |
 | 18.12.2026 | **Geschlossener Nutzerkreis:** nur der Nutzer + ggf. eine weitere vertraute Person. Selbst-Registrierung aus, Konten nur manuell im Dashboard | Wunsch des Nutzers: App ist privat, nicht für die Öffentlichkeit |
+| 18.12.2026 | Daten der Personen **komplett getrennt** | Wunsch des Nutzers |
+| 18.12.2026 | **Monats- oder Jahresansicht** wählbar – in App **und** Widget | Neue Idee des Nutzers (A9) |
+| 18.12.2026 | **Gemeinsamer Häufigkeits-Überblick** (zwei Farben), optional: nur Gym-Tage geteilt, beide müssen zustimmen, in App **und** Widget | Neue Idee des Nutzers (A10); Datenschutz: keine Gewichte/Übungen teilen |
 | 18.12.2026 | Plugins **supabase** und **frontend-design** installiert und werden genutzt | Wunsch des Nutzers: Plugins aktiv einsetzen |

@@ -41,9 +41,10 @@
 ## Sicherheit
 
 - **Geschlossener Nutzerkreis ✅:** Öffentliche Registrierung in Supabase Auth **abgeschaltet** („Allow new users to sign up“ = aus). Konten (Nutzer + ggf. eine weitere Person) legt der Nutzer selbst im Supabase-Dashboard an (Authentication → Users → „Add user“). Die App hat **keine** Registrieren-Seite, nur Login.
-- Jede Person sieht **nur ihre eigenen Daten** (RLS über `user_id`) – Annahme, bestätigen siehe F-Teilen.
+- Jede Person sieht **nur ihre eigenen Daten** (RLS über `user_id`) ✅ (F-Teilen: komplett getrennt).
+- **Einzige Ausnahme – gemeinsamer Häufigkeits-Überblick (A10) ✅:** Geteilt werden **nur die Gym-Tage** (Datum), nie Gewichte, Übungen oder Plan. Sichtbar nur, wenn **beide** Personen das Teilen eingeschaltet haben; jede kann es jederzeit ausschalten. Umsetzung 🟡: Tabelle `day_shares(owner_id, viewer_id)` + SQL-Funktion, die nur Datumswerte zurückgibt und nur bei gegenseitiger Freigabe.
 - In der App steht nur der **öffentliche** Supabase-Key. Schutz der Daten über **Row Level Security (RLS)**: jede Zeile gehört einem Benutzer (`user_id`), Policies erlauben nur Zugriff auf eigene Zeilen.
-- **Widget-Zugang** 🟡: Das Widget soll sich nicht mit dem Passwort anmelden. Vorschlag: eine SQL-Funktion `widget_data(token)`, die mit einem geheimen, zufälligen Token **nur** Trainingstage und Plan-Tage zurückgibt – keine Gewichte, kein Schreibzugriff. Token liegt nur im Scriptable-Skript auf dem iPhone (Keychain).
+- **Widget-Zugang** 🟡: Das Widget soll sich nicht mit dem Passwort anmelden. Vorschlag: eine SQL-Funktion `widget_data(token)`, die mit einem geheimen, zufälligen Token **nur** Trainingstage und Plan-Tage zurückgibt – keine Gewichte, kein Schreibzugriff. Token liegt nur im Scriptable-Skript auf dem iPhone (Keychain). Bei aktiver gegenseitiger Freigabe liefert sie zusätzlich die Gym-Tage der anderen Person (für die Zwei-Farben-Ansicht im Widget).
 - Vor dem Online-Stellen: Supabase-Advisors + `/security-review`.
 
 ## Datenbank – erster Entwurf 🟡
@@ -57,11 +58,12 @@
 | `plan_day_exercises` | Welche Übungen an welchem Plan-Tag | `plan_day_id`, `exercise_id`, `position` |
 | `workouts` | Ein Gym-Besuch | `date`, `plan_day_id`, `notes` |
 | `workout_entries` | **Ein Eintrag pro Übung** in einem Training (F-Logging ✅) | `workout_id`, `exercise_id`, `weight_kg` (bei Körpergewicht = Zusatzgewicht), `sets`, `reps`, `duration_min` + `distance_km` (nur Cardio) |
+| `settings` | Einstellungen | `reminder_time`, `widget_token_hash`, `view_mode` (`month`/`year`), `show_shared` |
+| `day_shares` | Freigabe der Gym-Tage an eine andere Person (A10) | `owner_id`, `viewer_id` – aktiv nur, wenn es die Zeile in **beide** Richtungen gibt |
 
 > Steigerungs-Vorschläge (Phase 5) gelten zunächst für Gewicht und Körpergewicht+Zusatz. Ob/wie Cardio Vorschläge bekommt → ❓ vor Phase 5 fragen.
 
 > Offline: Jeder Eintrag bekommt seine `id` (UUID) schon auf dem iPhone, damit beim späteren Hochladen nichts doppelt entsteht.
-| `settings` | Einstellungen | `reminder_time`, `widget_token_hash` |
 
 Jede Tabelle: `id`, `user_id` (→ `auth.users`), `created_at`, RLS an.
 

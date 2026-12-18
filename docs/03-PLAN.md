@@ -11,7 +11,8 @@
 - **18.12.2026:** Übungsarten: Gewicht, Körpergewicht, Cardio. GitHub-Account vorhanden. Alle „vor Phase 0/1“-Fragen geklärt.
 - **18.12.2026:** Phase 0 lokal erledigt (Git, Ordner, .gitignore, README).
 - **18.12.2026:** Repo öffentlich auf GitHub: https://github.com/09Dav1d/gym-app. Neue Anforderung: geschlossener Nutzerkreis (Registrierung aus).
-- **Nächster Schritt:** F-Teilen klären (getrennte Daten für die zweite Person?) → Phase 1 (Datenbank) auf Aufwand **hoch**.
+- **18.12.2026:** Daten komplett getrennt. Neu: Monats-/Jahresansicht (A9) und optionaler gemeinsamer Überblick mit zwei Farben (A10) – in App und Widget.
+- **Nächster Schritt:** F-Partnerwahl bestätigen → Phase 1 (Datenbank) auf Aufwand **hoch**.
 
 ---
 
@@ -32,6 +33,7 @@
 - [x] Supabase-Projekt anlegen (Free-Plan, Frankfurt) – „Gym App“, Ref `cbskkulpekuflylprfkt`, 18.12.
 - [ ] Migration 1: Tabellen (`CREATE TABLE`) – mit Erklärung jeder Zeile
 - [ ] Migration 2: Row Level Security + Policies
+- [ ] Migration 3: Freigabe der Gym-Tage (`day_shares`) + Funktion „Tage der anderen Person“ (nur bei gegenseitiger Freigabe, nur Datum)
 - [ ] Selbst-Registrierung abschalten (Dashboard, macht der Nutzer mit Anleitung) + Konten manuell anlegen
 - [ ] Kleine Testdaten zum Ausprobieren (dein echter Plan kommt später über die App)
 - [ ] Supabase-Advisors prüfen (Sicherheit/Performance)
@@ -71,17 +73,19 @@
 - [ ] Logik umsetzen (SQL-View oder JavaScript – wird mit dir entschieden)
 - [ ] Anzeige in der App: „Zeit zu steigern“ / „Seit X Einheiten gleiches Gewicht“
 
-## Phase 6 – Jahresansicht in der App (A6)
+## Phase 6 – Häufigkeits-Ansicht in der App (A6, A9, A10)
 **Aufwand:** mittel · **Tools:** dataviz-Skill, frontend-design
 
-- [ ] Kästchen-Raster (Jahr), gefüllt an Gym-Tagen
+- [ ] Kästchen-Raster, gefüllt an Gym-Tagen – Umschalter **Monat / Jahr**
+- [ ] Einstellung „Gym-Tage teilen“ + Schalter „gemeinsame Ansicht“ (zwei Farben)
+- [ ] Entwürfe für „beide waren da“ zeigen: Mischfarbe vs. geteiltes Kästchen (F-Beide-Tage) → Nutzer wählt
 - [ ] Details laut F-Heatmap
 
 ## Phase 7 – Widget (A7)
 **Aufwand:** hoch (sicherer Zugang) · **Tools:** Context7 (Scriptable), supabase-Plugin
 
-- [ ] SQL-Funktion `widget_data(token)` (nur lesend, nur Tage)
-- [ ] Scriptable-Skript: Kästchen zeichnen in gewünschter Widget-Größe
+- [ ] SQL-Funktion `widget_data(token)` (nur lesend, nur Tage; bei gegenseitiger Freigabe auch Tage der anderen Person)
+- [ ] Scriptable-Skript: Kästchen zeichnen in gewünschter Widget-Größe – Monat oder Jahr, allein oder gemeinsam (zwei Farben)
 - [ ] Einrichtung auf deinem iPhone (Anleitung Schritt für Schritt)
 
 ## Phase 8 – Erinnerungen (A8)

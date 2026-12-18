@@ -19,6 +19,10 @@ Nebenziel: dabei **Programmieren und SQL lernen**.
 | A6 | **Jahresansicht** | kleine Kästchen, die ausgefüllt werden, wenn man im Gym war |
 | A7 | **Widget** | die Jahresansicht als iPhone-Widget, als Motivation außerhalb der App |
 | A8 | **Trainings-Erinnerung** | App erinnert, an welchem Tag man laut Plan ins Gym soll |
+| A9 | **Monats- oder Jahresansicht** wählbar (18.12.) | „zu wählen zwischen Monats- und Jahresansicht, was die Trainingshäufigkeit betrifft“ |
+| A10 | **Gemeinsamer Häufigkeits-Überblick** – einstellbar (18.12.) | „einstellen können, dass ich auch einen gemeinsamen Trainingsüberblick für die Häufigkeit habe, z. B. mit zwei unterschiedlichen Farben“ |
+
+> Daten der Personen sind **komplett getrennt** (18.12.). A10 ist die einzige Ausnahme und nur, wenn eingeschaltet – Details siehe F-Gemeinsam.
 
 ## Rahmenbedingungen
 
@@ -32,5 +36,5 @@ Nebenziel: dabei **Programmieren und SQL lernen**.
 ## Nicht gewünscht / nicht Teil des Projekts
 
 - Veröffentlichung im App Store
-- Viele Nutzer, öffentliche Registrierung, soziale Funktionen
+- Viele Nutzer, öffentliche Registrierung, soziale Funktionen (Ausnahme: A10, nur zwischen den ausgewählten Personen)
 - Alles, was nicht oben steht, bis der Nutzer es bestätigt (Ideen → `05-OFFENE-FRAGEN.md`)
