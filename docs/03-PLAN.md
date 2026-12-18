@@ -13,7 +13,9 @@
 - **18.12.2026:** Repo öffentlich auf GitHub: https://github.com/09Dav1d/gym-app. Neue Anforderung: geschlossener Nutzerkreis (Registrierung aus).
 - **18.12.2026:** Daten komplett getrennt. Neu: Monats-/Jahresansicht (A9) und optionaler gemeinsamer Überblick mit zwei Farben (A10) – in App und Widget.
 - **18.12.2026:** Partnerwahl per E-Mail bestätigt. Alle Fragen für Phase 1 geklärt.
-- **Nächster Schritt:** Phase 1 (Datenbank) – Aufwand **hoch**.
+- **18.12.2026:** Phase 1 Datenbank gebaut: 3 Migrationen eingespielt (7 Tabellen, RLS, Tage-Teilen), 16 Sicherheitstests bestanden (zurückgerollt, DB ist leer), Advisors geprüft.
+- **Hinweis:** Supabase-Plugin-Skills waren in der Sitzung nicht ladbar (Plugin nach Sitzungsstart aktiviert) → Doku über Context7 genutzt. In neuer Sitzung erneut versuchen.
+- **Nächster Schritt:** Nutzer: Registrierung abschalten + eigenes Konto anlegen (Anleitung im Chat). Danach Testdaten + SQL-Übungen (`docs/06-SQL-UEBUNGEN.md`), dann Phase 2.
 
 ---
 
@@ -32,16 +34,14 @@
 **Aufwand:** hoch (Sicherheit/RLS) · **Tools:** supabase-Plugin, Supabase-Connector, Context7
 
 - [x] Supabase-Projekt anlegen (Free-Plan, Frankfurt) – „Gym App“, Ref `cbskkulpekuflylprfkt`, 18.12.
-- [ ] Migration 1: Tabellen (`CREATE TABLE`) – mit Erklärung jeder Zeile
-- [ ] Migration 2: Row Level Security + Policies
-- [ ] Migration 3: Freigabe der Gym-Tage (`day_shares`) + Funktion „Tage der anderen Person“ (nur bei gegenseitiger Freigabe, nur Datum)
+- [x] Migration 1: Tabellen (`CREATE TABLE`) – mit Erklärung jeder Zeile
+- [x] Migration 2: Row Level Security + Policies
+- [x] Migration 3: Freigabe der Gym-Tage (`day_shares`) + Funktion „Tage der anderen Person“ (nur bei gegenseitiger Freigabe, nur Datum)
 - [ ] Selbst-Registrierung abschalten (Dashboard, macht der Nutzer mit Anleitung) + Konten manuell anlegen
 - [ ] Kleine Testdaten zum Ausprobieren (dein echter Plan kommt später über die App)
-- [ ] Supabase-Advisors prüfen (Sicherheit/Performance)
-- [ ] 🧠 Übung 1: Alle deine Übungen alphabetisch ausgeben (`SELECT … ORDER BY`)
-- [ ] 🧠 Übung 2: An welchen Tagen warst du dieses Jahr im Gym? (`DISTINCT`, `WHERE`)
-- [ ] 🧠 Übung 3: Höchstes Gewicht pro Übung (`GROUP BY`, `MAX`)
-- [ ] 🧠 Übung 4: Wie oft pro Woche trainierst du eine Übung? (`date_trunc`, `COUNT`)
+- [x] Sicherheitstests (16 Fälle, zwei Test-Konten, zurückgerollt) – alle bestanden
+- [x] Supabase-Advisors prüfen (Sicherheit/Performance) – nur erwartete Hinweise, siehe `02-ARCHITEKTUR.md`
+- [ ] 🧠 SQL-Übungen 1–4 aus `docs/06-SQL-UEBUNGEN.md` (brauchen Testdaten)
 
 ## Phase 2 – Web-App-Grundgerüst
 **Aufwand:** mittel–hoch · **Tools:** frontend-design, Context7 (supabase-js, PWA), eingebauter Browser

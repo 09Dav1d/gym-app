@@ -10,7 +10,11 @@ Lies in dieser Reihenfolge:
 2. `docs/05-OFFENE-FRAGEN.md` – was noch geklärt werden muss
 3. `docs/04-ENTSCHEIDUNGEN.md` – was schon entschieden ist (nicht neu diskutieren)
 4. `docs/01-PROJEKT.md` – Anforderungen des Nutzers (seine Worte)
-5. `docs/02-ARCHITEKTUR.md` – Technik, Datenbank-Entwurf, Sicherheit
+5. `docs/02-ARCHITEKTUR.md` – Technik, Datenbank, Sicherheit
+6. `docs/06-SQL-UEBUNGEN.md` – SQL-Lernaufgaben des Nutzers (Lösungen nicht vorsagen, nur Hinweise geben und prüfen)
+7. `supabase/migrations/*.sql` – die Datenbank als Code (Quelle der Wahrheit)
+
+Supabase-Projekt: „Gym App“, Ref `cbskkulpekuflylprfkt` (eu-central-1). Neue DB-Änderungen immer als neue Migration in `supabase/migrations/` **und** per Supabase-Connector `apply_migration` einspielen; danach `get_advisors` prüfen. Neue Tabellen: RLS an, `revoke all from anon, authenticated`, dann gezielt `grant`.
 
 Nach jeder Arbeitseinheit: `03-PLAN.md` (Häkchen + Abschnitt „Aktueller Stand“) aktualisieren, neue Entscheidungen in `04-…`, neue Fragen in `05-…` eintragen.
 

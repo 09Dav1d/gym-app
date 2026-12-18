@@ -47,9 +47,11 @@
 - **Widget-Zugang** 🟡: Das Widget soll sich nicht mit dem Passwort anmelden. Vorschlag: eine SQL-Funktion `widget_data(token)`, die mit einem geheimen, zufälligen Token **nur** Trainingstage und Plan-Tage zurückgibt – keine Gewichte, kein Schreibzugriff. Token liegt nur im Scriptable-Skript auf dem iPhone (Keychain). Bei aktiver gegenseitiger Freigabe liefert sie zusätzlich die Gym-Tage der anderen Person (für die Zwei-Farben-Ansicht im Widget).
 - Vor dem Online-Stellen: Supabase-Advisors + `/security-review`.
 
-## Datenbank – erster Entwurf 🟡
+## Datenbank ✅ (eingespielt 18.12.2026)
 
-> Wird erst final, wenn die offenen Fragen F-Plan, F-Logging und F-Heatmap beantwortet sind.
+> Quelle der Wahrheit sind die SQL-Dateien in `supabase/migrations/` (mit Erklärungen). Die Tabelle hier ist nur der Überblick.
+> IDs sind UUIDs (Offline-fähig), `user_id` wird automatisch per `auth.uid()` gesetzt, `updated_at` per Trigger.
+> Rechte: `anon` bekommt nichts; `authenticated` nur über RLS-Policies (eigene Zeilen). Policies prüfen zusätzlich, dass verknüpfte Zeilen (Plan-Tag, Übung, Training) auch der Person gehören.
 
 | Tabelle | Zweck | Wichtige Spalten |
 |---|---|---|
@@ -66,6 +68,21 @@
 > Offline: Jeder Eintrag bekommt seine `id` (UUID) schon auf dem iPhone, damit beim späteren Hochladen nichts doppelt entsteht.
 
 Jede Tabelle: `id`, `user_id` (→ `auth.users`), `created_at`, RLS an.
+
+### Funktionen (API, nur für angemeldete Personen)
+
+| Funktion | Zweck |
+|---|---|
+| `share_gym_days(partner_email)` | Freigabe meiner Gym-Tage an Person mit dieser E-Mail; `true`/`false` |
+| `my_day_shares()` | Meine Freigaben: E-Mail + ob gegenseitig |
+| `shared_gym_days(von, bis)` | Gym-Tage der Partner-Person – nur bei gegenseitiger Freigabe, nur Datum |
+| `private.set_updated_at()` | Trigger, intern, nicht aufrufbar |
+
+### Advisor-Ergebnis (18.12.2026)
+
+- **Sicherheit:** 3× WARN „Signed-In Users Can Execute SECURITY DEFINER Function“ – **beabsichtigt**: die drei Funktionen oben müssen für angemeldete Personen aufrufbar sein und geben nur das Nötigste zurück. Bewusst akzeptiert.
+- Bekannte kleine Lücke (akzeptiert): `share_gym_days` verrät per `true/false`, ob es ein Konto zu einer E-Mail gibt – bei 2 Konten im geschlossenen Kreis unkritisch.
+- **Performance:** nur INFO „Unused Index“ – normal, weil die Datenbank noch leer ist.
 
 ## Steigerungs-Logik – Vorschlag 🟡
 
