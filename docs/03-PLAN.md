@@ -1,0 +1,98 @@
+# 03 – Umsetzungsplan
+
+> Legende: `[ ]` offen · `[x]` erledigt · 🧠 = Lernaufgabe für dich (SQL selbst schreiben)
+> Pro Phase: empfohlene **Aufwandsstufe** und **Plugins/Tools**.
+
+## Aktueller Stand
+
+- **18.12.2026:** Plan und Kontext-Dateien angelegt. Plugins `supabase` und `frontend-design` sind aktiv, Context7 verbunden.
+- **18.12.2026:** Geklärt: ein Eintrag pro Übung, GitHub Pages (öffentlich), Login E-Mail + Passwort, offline-fähig.
+- **18.12.2026:** Plan wird komplett in der App eingestellt (keine Vorgaben). Supabase-Projekt „Gym App“ angelegt (Frankfurt, Free, läuft).
+- **18.12.2026:** Übungsarten: Gewicht, Körpergewicht, Cardio. GitHub-Account vorhanden. Alle „vor Phase 0/1“-Fragen geklärt.
+- **18.12.2026:** Phase 0 lokal erledigt (Git, Ordner, .gitignore, README).
+- **Nächster Schritt:** Nach OK: erster Commit + öffentliches Repo `gym-app` + Push. Dann Phase 1 auf Aufwand **hoch**.
+
+---
+
+## Phase 0 – Fundament
+**Aufwand:** mittel · **Tools:** Git, GitHub CLI
+
+- [x] Offene Fragen der Kategorie „vor Phase 0/1“ geklärt
+- [x] GitHub CLI installieren + anmelden (Nutzer: Account `09Dav1d`)
+- [x] Lokales Git-Repo (`main`), `.gitignore`, `README.md`; Commits mit noreply-Adresse
+- [x] Ordnerstruktur `app/`, `supabase/migrations/`, `widget/`
+- [x] Persönliche Angaben aus öffentlichen Dateien entfernt
+- [ ] Erster Commit + öffentliches GitHub-Repo anlegen + pushen (wartet auf OK des Nutzers)
+- [ ] GitHub Pages: wird in **Phase 2** eingerichtet, sobald es eine App gibt – per GitHub-Actions-Workflow, der nur `app/` veröffentlicht (Pages kann sonst nur Root oder `/docs` – und `docs/` ist unsere Doku)
+
+## Phase 1 – Datenbank (SQL-Lernphase)
+**Aufwand:** hoch (Sicherheit/RLS) · **Tools:** supabase-Plugin, Supabase-Connector, Context7
+
+- [x] Supabase-Projekt anlegen (Free-Plan, Frankfurt) – „Gym App“, Ref `cbskkulpekuflylprfkt`, 18.12.
+- [ ] Migration 1: Tabellen (`CREATE TABLE`) – mit Erklärung jeder Zeile
+- [ ] Migration 2: Row Level Security + Policies
+- [ ] Selbst-Registrierung abschalten (Dashboard, macht der Nutzer mit Anleitung) + Konten manuell anlegen
+- [ ] Kleine Testdaten zum Ausprobieren (dein echter Plan kommt später über die App)
+- [ ] Supabase-Advisors prüfen (Sicherheit/Performance)
+- [ ] 🧠 Übung 1: Alle deine Übungen alphabetisch ausgeben (`SELECT … ORDER BY`)
+- [ ] 🧠 Übung 2: An welchen Tagen warst du dieses Jahr im Gym? (`DISTINCT`, `WHERE`)
+- [ ] 🧠 Übung 3: Höchstes Gewicht pro Übung (`GROUP BY`, `MAX`)
+- [ ] 🧠 Übung 4: Wie oft pro Woche trainierst du eine Übung? (`date_trunc`, `COUNT`)
+
+## Phase 2 – Web-App-Grundgerüst
+**Aufwand:** mittel–hoch · **Tools:** frontend-design, Context7 (supabase-js, PWA), eingebauter Browser
+
+- [ ] PWA-Grundlage: `manifest.json`, App-Icon, Service Worker, Vollbild auf dem iPhone
+- [ ] Verbindung zu Supabase, Login (E-Mail + Passwort)
+- [ ] Navigation / Grundlayout (nach Design-Rückmeldung von dir)
+- [ ] Online stellen und auf deinem iPhone „Zum Home-Bildschirm“ testen
+
+## Phase 3 – Trainingsplan & Übungen (A1, A2)
+**Aufwand:** mittel · **Tools:** frontend-design, eingebauter Browser
+
+- [ ] Übungen anlegen, umbenennen, ändern, archivieren
+- [ ] Plan-Tage anlegen und Übungen zuordnen / sortieren
+
+## Phase 4 – Training eintragen (A3)
+**Aufwand:** mittel · **Tools:** frontend-design, eingebauter Browser
+
+- [ ] Training starten (Plan-Tag wählen) und pro Übung Gewicht + Sätze × Wdh. eintragen
+- [ ] Offline speichern (IndexedDB) + automatischer Abgleich mit Supabase bei Empfang
+- [ ] Anzeige „nicht synchronisiert“, solange etwas nur lokal liegt
+- [ ] Werte nachträglich ändern
+- [ ] Letzte Werte als Vorschlag vorausfüllen (❓ bestätigen)
+
+## Phase 5 – Steigerungs-Vorschläge (A4, A5)
+**Aufwand:** hoch · **Tools:** supabase-Plugin, Context7
+
+- [ ] Regeln final festlegen (F-Progression)
+- [ ] 🧠 Übung 5: Wann wurde das Gewicht einer Übung zuletzt erhöht? (Fensterfunktion `LAG`)
+- [ ] Logik umsetzen (SQL-View oder JavaScript – wird mit dir entschieden)
+- [ ] Anzeige in der App: „Zeit zu steigern“ / „Seit X Einheiten gleiches Gewicht“
+
+## Phase 6 – Jahresansicht in der App (A6)
+**Aufwand:** mittel · **Tools:** dataviz-Skill, frontend-design
+
+- [ ] Kästchen-Raster (Jahr), gefüllt an Gym-Tagen
+- [ ] Details laut F-Heatmap
+
+## Phase 7 – Widget (A7)
+**Aufwand:** hoch (sicherer Zugang) · **Tools:** Context7 (Scriptable), supabase-Plugin
+
+- [ ] SQL-Funktion `widget_data(token)` (nur lesend, nur Tage)
+- [ ] Scriptable-Skript: Kästchen zeichnen in gewünschter Widget-Größe
+- [ ] Einrichtung auf deinem iPhone (Anleitung Schritt für Schritt)
+
+## Phase 8 – Erinnerungen (A8)
+**Aufwand:** mittel · **Tools:** Context7 (Scriptable)
+
+- [ ] Wöchentliche Mitteilungen pro Plan-Tag planen (`setWeeklyTrigger`)
+- [ ] Aktualisieren, wenn sich der Plan ändert
+- [ ] Auf dem iPhone testen, ob sie zuverlässig kommen
+
+## Phase 9 – Testen, Sicherheit, Feinschliff
+**Aufwand:** hoch · **Tools:** `/security-review`, `/code-review`, Supabase-Advisors, eingebauter Browser
+
+- [ ] Sicherheits-Review (RLS, Widget-Token, keine Geheimnisse im Repo)
+- [ ] Test mit echten Trainings über 1–2 Wochen
+- [ ] Deine Wunschliste für Verbesserungen sammeln

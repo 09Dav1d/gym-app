@@ -1,0 +1,23 @@
+# Geheimnisse – niemals ins öffentliche Repo
+.env
+.env.*
+*.local
+*secret*
+*.key
+
+# Supabase-CLI lokale Dateien
+supabase/.temp/
+supabase/.branches/
+
+# Claude Code – persönliche Einstellungen
+.claude/settings.local.json
+
+# System- und Editor-Dateien
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Node (falls später Tools genutzt werden)
+node_modules/

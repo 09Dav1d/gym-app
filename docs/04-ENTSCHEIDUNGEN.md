@@ -1,0 +1,23 @@
+# 04 – Entscheidungen
+
+> Was hier steht, ist entschieden und wird nicht neu diskutiert (außer der Nutzer will es).
+> Format: Datum · Entscheidung · Begründung
+
+| Datum | Entscheidung | Begründung |
+|---|---|---|
+| 18.12.2026 | Keine native iOS-App (Swift), sondern **Web-App (PWA)** | Kein Mac vorhanden; Xcode läuft nur auf macOS |
+| 18.12.2026 | **Komplett kostenlos**, kein Apple-Developer-Account | Wunsch des Nutzers: Abo-Kosten anderer Gym-Apps vermeiden |
+| 18.12.2026 | Arbeitsmodus **„Claude baut, erklärt“** | Wunsch des Nutzers |
+| 18.12.2026 | **Supabase (PostgreSQL)** als eigene Datenbank, Schema in SQL-Dateien | Nutzer will SQL lernen; App + Widget brauchen gemeinsame Online-Daten |
+| 18.12.2026 | SQL-Teil **gemeinsam**: Claude entwirft Tabellen, Nutzer schreibt ausgewählte Abfragen selbst | Lernziel SQL |
+| 18.12.2026 | Widget + Erinnerungen über **Scriptable** | Einzige kostenlose Widget-Möglichkeit ohne Mac |
+| 18.12.2026 | Kontext steht in `CLAUDE.md` + `docs/*.md`, wird jede Sitzung gelesen | Wunsch des Nutzers |
+| 18.12.2026 | **Ein Eintrag pro Übung** und Training (Gewicht + Sätze × Wdh.), nicht pro Satz | Wunsch des Nutzers: schneller eintragen |
+| 18.12.2026 | Hosting auf **GitHub Pages, öffentliches Repo** | Wunsch des Nutzers; Daten bleiben über RLS geschützt, Code dient als Portfolio |
+| 18.12.2026 | Login mit **E-Mail + Passwort** (Supabase Auth) | Magic-Links öffnen auf dem iPhone in Safari statt in der Home-Bildschirm-App |
+| 18.12.2026 | **Offline-fähig:** Eintragen muss ohne Empfang funktionieren, Abgleich später | Meistens Empfang im Gym, aber nicht immer |
+| 18.12.2026 | Trainingsplan, Tage und Übungen werden **komplett in der App** angelegt und geändert | Wunsch des Nutzers |
+| 18.12.2026 | Eigenes Supabase-Projekt **„Gym App“** (Ref `cbskkulpekuflylprfkt`, eu-central-1, Free-Plan, 0 $/Monat) | Wunsch des Nutzers; angelegt von Claude |
+| 18.12.2026 | Übungsarten (pro Übung wählbar): **Gewicht (kg)**, **Körpergewicht** (+ optional Zusatzgewicht), **Cardio** (Dauer/Distanz) | Wunsch des Nutzers; keine Maschinen-Stufen |
+| 18.12.2026 | **Geschlossener Nutzerkreis:** nur der Nutzer + ggf. eine weitere vertraute Person. Selbst-Registrierung aus, Konten nur manuell im Dashboard | Wunsch des Nutzers: App ist privat, nicht für die Öffentlichkeit |
+| 18.12.2026 | Plugins **supabase** und **frontend-design** installiert und werden genutzt | Wunsch des Nutzers: Plugins aktiv einsetzen |

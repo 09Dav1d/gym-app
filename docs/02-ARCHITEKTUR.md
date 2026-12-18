@@ -1,0 +1,74 @@
+# 02 – Architektur & Technik
+
+> Status-Kennzeichnung: ✅ entschieden · 🟡 Vorschlag (noch vom Nutzer zu bestätigen) · ❓ offen
+
+## Überblick
+
+```
+ iPhone
+ ┌────────────────────────────┐        ┌───────────────────────────┐
+ │ Web-App (PWA)              │ ─────► │ Supabase (kostenlos)      │
+ │ auf dem Home-Bildschirm    │ ◄───── │ PostgreSQL-Datenbank      │
+ │ Plan, Übungen, Gewichte,   │  HTTPS │ + Login (Auth)            │
+ │ Vorschläge, Jahresansicht  │        │ + Sicherheitsregeln (RLS) │
+ └────────────────────────────┘        └─────────────▲─────────────┘
+ ┌────────────────────────────┐                      │
+ │ Scriptable (Gratis-App)    │ ─────────────────────┘
+ │ • Widget: Jahres-Kästchen  │   liest nur Trainingstage + Plan-Tage
+ │ • Erinnerungen an Plan-Tage│
+ └────────────────────────────┘
+```
+
+## Bausteine
+
+| Baustein | Technik | Status | Warum |
+|---|---|---|---|
+| App | **PWA** (HTML, CSS, JavaScript) | ✅ | Läuft ohne Mac, kostenlos, über „Zum Home-Bildschirm“ wie eine App |
+| JS-Stil | Vanilla JavaScript mit ES-Modulen, **ohne Build-Tool** | 🟡 | Einfach zu verstehen, kein Framework-Ballast, direkt hostbar |
+| Datenbank | **Supabase** (PostgreSQL 17), Free-Plan, Region Frankfurt – Projekt „Gym App“, Ref `cbskkulpekuflylprfkt` | ✅ | Echtes SQL zum Lernen; App und Widget teilen dieselben Daten |
+| Datenbank als Code | SQL-Dateien in `supabase/migrations/` | ✅ | Jede Änderung nachvollziehbar, ideal zum SQL-Lernen |
+| Login | Supabase Auth mit **E-Mail + Passwort** | ✅ | Magic-Links öffnen auf dem iPhone in Safari statt in der Home-Bildschirm-App → Login landet am falschen Ort |
+| Hosting | **GitHub Pages**, öffentliches Repo | ✅ | Kostenlos; Daten sind trotzdem geschützt (liegen in Supabase hinter RLS) |
+| Offline | **Offline-first:** Service Worker cached die App; Einträge werden zuerst lokal auf dem iPhone gespeichert (IndexedDB) und bei Empfang zu Supabase hochgeladen | ✅ | Im Gym ist meistens, aber nicht immer Empfang |
+| Widget | **Scriptable**-Skript (JavaScript) | ✅ | Einzige kostenlose Möglichkeit für eigene Homescreen-Widgets ohne Mac |
+| Erinnerungen | Scriptable `Notification.setWeeklyTrigger(...)` | 🟡 | Laut Doku: wiederkehrende lokale Mitteilung pro Wochentag/Uhrzeit – braucht keinen Server. Muss auf dem iPhone getestet werden |
+
+### Geprüfte Fakten (per Context7, 18.12.2026)
+
+- **Supabase Free-Plan pausiert** Projekte bei zu wenig Aktivität über 7 Tage. Laut Doku reichen meist „ein paar Anfragen pro Tag“. Das Widget fragt regelmäßig Daten ab → hält das Projekt aktiv. Pausierte Projekte lassen sich im Dashboard wieder starten.
+- **Scriptable** hat `Notification.setWeeklyTrigger(weekday, hour, minute, repeats)` + `schedule()` für wöchentlich wiederkehrende Mitteilungen.
+
+## Sicherheit
+
+- **Geschlossener Nutzerkreis ✅:** Öffentliche Registrierung in Supabase Auth **abgeschaltet** („Allow new users to sign up“ = aus). Konten (Nutzer + ggf. eine weitere Person) legt der Nutzer selbst im Supabase-Dashboard an (Authentication → Users → „Add user“). Die App hat **keine** Registrieren-Seite, nur Login.
+- Jede Person sieht **nur ihre eigenen Daten** (RLS über `user_id`) – Annahme, bestätigen siehe F-Teilen.
+- In der App steht nur der **öffentliche** Supabase-Key. Schutz der Daten über **Row Level Security (RLS)**: jede Zeile gehört einem Benutzer (`user_id`), Policies erlauben nur Zugriff auf eigene Zeilen.
+- **Widget-Zugang** 🟡: Das Widget soll sich nicht mit dem Passwort anmelden. Vorschlag: eine SQL-Funktion `widget_data(token)`, die mit einem geheimen, zufälligen Token **nur** Trainingstage und Plan-Tage zurückgibt – keine Gewichte, kein Schreibzugriff. Token liegt nur im Scriptable-Skript auf dem iPhone (Keychain).
+- Vor dem Online-Stellen: Supabase-Advisors + `/security-review`.
+
+## Datenbank – erster Entwurf 🟡
+
+> Wird erst final, wenn die offenen Fragen F-Plan, F-Logging und F-Heatmap beantwortet sind.
+
+| Tabelle | Zweck | Wichtige Spalten |
+|---|---|---|
+| `exercises` | Übungen | `name`, `type` (`weight` / `bodyweight` / `cardio`), `rep_min`, `rep_max`, `target_sets`, `increment_kg`, `archived` |
+| `plan_days` | Trainingstage im Plan (z. B. „Push“) | `name`, `weekday` (0–6, evtl. leer), `position` |
+| `plan_day_exercises` | Welche Übungen an welchem Plan-Tag | `plan_day_id`, `exercise_id`, `position` |
+| `workouts` | Ein Gym-Besuch | `date`, `plan_day_id`, `notes` |
+| `workout_entries` | **Ein Eintrag pro Übung** in einem Training (F-Logging ✅) | `workout_id`, `exercise_id`, `weight_kg` (bei Körpergewicht = Zusatzgewicht), `sets`, `reps`, `duration_min` + `distance_km` (nur Cardio) |
+
+> Steigerungs-Vorschläge (Phase 5) gelten zunächst für Gewicht und Körpergewicht+Zusatz. Ob/wie Cardio Vorschläge bekommt → ❓ vor Phase 5 fragen.
+
+> Offline: Jeder Eintrag bekommt seine `id` (UUID) schon auf dem iPhone, damit beim späteren Hochladen nichts doppelt entsteht.
+| `settings` | Einstellungen | `reminder_time`, `widget_token_hash` |
+
+Jede Tabelle: `id`, `user_id` (→ `auth.users`), `created_at`, RLS an.
+
+## Steigerungs-Logik – Vorschlag 🟡
+
+1. **Double Progression (angepasst an „ein Eintrag pro Übung“):** Jede Übung hat einen Wiederholungsbereich (z. B. 8–12). Erreicht der Eintrag die obere Grenze (z. B. 3×12) → Vorschlag: Gewicht + `increment_kg`. Funktioniert nur, wenn die *geschafften* Wiederholungen eingetragen werden – ❓ F-Progression.
+2. **„Zu lange auf demselben Gewicht“:** Die App zählt, wie viele Einheiten dieser Übung seit der letzten Gewichtserhöhung vergangen sind. Ab einer Grenze (Vorschlag: 4–6 Einheiten) erscheint ein Hinweis.
+3. **Bezug zur Trainingshäufigkeit (A5):** Die Grenze wird aus der echten Häufigkeit berechnet (Einheiten pro Woche für diese Übung aus den letzten Wochen), damit z. B. „3 Wochen“ bei 1×/Woche und 2×/Woche unterschiedlich viele Einheiten bedeuten.
+
+Genaue Zahlen und Regeln: ❓ siehe F-Progression.
