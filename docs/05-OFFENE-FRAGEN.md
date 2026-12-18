@@ -25,6 +25,12 @@
 | F-Design | Hell/dunkel? Lieblingsfarbe? App-Name? Vorbilder (Apps, die dir gefallen)? | | ✅ **Wie das iPhone** (hell/dunkel automatisch), Hauptfarbe **Blau** (= eigene Farbe in den Kästchen), Name **„Gym“**, Stil **wie Apple-Apps** (Fitness/Health) – 18.12. |
 | F-Offline | Hast du im Gym Handyempfang? Muss das Eintragen offline funktionieren? | | ✅ Meistens Empfang, aber **Eintragen muss auch offline funktionieren** – 18.12. |
 
+## Fehlersuche (laufend)
+
+| ID | Frage | Vorschlag | Antwort |
+|---|---|---|---|
+| F-Unschärfe | Was zeigt die Testseite (Einstellungen → „Test: Unschärfe oben“) in der Home-Bildschirm-App? Messwerte (iOS-Version, safe-area oben, Fenster) + je Variante: Schrift oben scharf? Farbe hinter der Uhrzeit? | Screenshots von „Wie jetzt“, „Leiste rot“, „Tief“ | |
+
 ## Vor Phase 4–8 klären
 
 | ID | Frage | Vorschlag | Antwort |

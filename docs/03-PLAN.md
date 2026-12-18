@@ -26,7 +26,15 @@
 - **18.12.2026:** Nutzer: Gewicht-Feld funktioniert ✅, Leiste aber immer noch verschwommen → zweiter Versuch v0.2.2 (`gym-v5`): Leiste fest angeheftet wie die Tab-Leiste.
 - **18.12.2026:** Nutzer fand heraus: Unschärfe nur in der Home-Bildschirm-App, nicht in Safari → Ursache iOS-26-Unschärfe unter der Statusleiste. v0.2.2 jetzt: feste, deckende Leiste + deckender Streifen hinter der Statusleiste auf allen Seiten (kein Milchglas oben).
 - **18.12.2026:** Immer noch verschwommen. Gründlicher recherchiert: Mit `black-translucent` bleibt die iOS-Unschärfe immer. v0.2.3 (`gym-v6`): Statusleiste `default`, 12-px-Streifen oben (nur Home-Bildschirm-App). Quellen: github.com/rexdotsh/ios-pwa-top-blur, quran-app.online/en/blog/ios-status-bar-blur.
-- **Offen:** Nutzer muss das App-Symbol löschen, neu „Zum Home-Bildschirm“ hinzufügen, neu anmelden und dann die Schärfe prüfen.
+- **18.12.2026 (Ende Sitzung):** v0.2.3 online, Nutzer hat das Symbol neu hinzugefügt → **oben immer noch verschwommen** (auf Unterseiten: „‹ Übungen / Übung / Sichern“; auch auf weiteren Seiten). In Safari selbst ist alles scharf – nur in der Home-Bildschirm-App.
+- **⚠️ Nächster Schritt (neue Sitzung): Unschärfe oben weiter untersuchen.** Bisher versucht, alles ohne Erfolg:
+  1. v0.2.1: Milchglas der Leiste auf `::before` hinter die Schrift
+  2. v0.2.2: Leiste `position: fixed` statt `sticky`, deckende Farbe, kein `backdrop-filter`; deckender Streifen hinter der Statusleiste
+  3. v0.2.3: `apple-mobile-web-app-status-bar-style` = `default` (statt `black-translucent`), 12-px-Streifen oben (`@media (display-mode: standalone)`, `body::before`, z-index 4 unter der Leiste)
+  Ideen für die nächste Sitzung: (a) Nutzer: unter Einstellungen prüfen, ob wirklich „Version 0.2.3“ läuft, iOS-Version nennen, Screenshot inkl. Statusleiste schicken; (b) Meta-Tag ganz entfernen statt `default` (Quellen: „remove or default“); (c) `manifest.webmanifest` prüfen – dort steht `theme_color: #007aff` (Blau!) und `background_color: #f2f2f7` (nur hell), `display: standalone`; (d) kleine Test-Seite mit mehreren Varianten bauen, die der Nutzer auf dem iPhone durchschalten kann (schneller als je ein Release); (e) Quellen erneut lesen: github.com/rexdotsh/ios-pwa-top-blur (WebKit-Regeln: festes Element, ≥ 90 % Breite, deckend, Prüfpunkt oben Mitte 4 px tief, Unschärfe reicht ca. 105 pt), quran-app.online/en/blog/ios-status-bar-blur.
+- **18.12.2026 (neue Sitzung):** Quellen erneut gelesen. Nach den dort beschriebenen WebKit-Regeln müsste unsere Leiste (fest, deckend, volle Breite, ganz oben, Dokument scrollt, kein `backdrop-filter`) die Unschärfe schon abschalten → Ursache unklar, deshalb kein weiteres Release auf Verdacht. Stattdessen **v0.2.4 (`gym-v7`): vorübergehende Testseite** `app/test-oben.html` (Link unter Einstellungen → „Test: Unschärfe oben“) mit 6 Varianten (Wie jetzt · Leiste rot · Ohne Streifen · Sticky · Tief · Nichts) und Messwerten (Home-Bildschirm-App ja/nein, iOS-Version, safe-area oben, Fenster-/Bildschirmgröße, Cache-Version). Lokal getestet.
+- **Offen (Nutzer):** In der Home-Bildschirm-App die Testseite öffnen, Messwerte + für jede Variante „Schrift oben scharf/verschwommen?“ und „Farbe hinter der Uhrzeit?“ melden, am besten mit Screenshots (vor allem „Wie jetzt“, „Leiste rot“, „Tief“). Danach gezielter Fix und Testseite + Link wieder löschen.
+- **Danach:** Phase 4 – vorher F-Vorausfüllen, F-Plan-Offline, F-Aktuelles-Gewicht, F-Erhöhen klären.
 - **Nächster Schritt:** Phase 4 (Training eintragen), vorher F-Vorausfüllen, F-Plan-Offline, F-Aktuelles-Gewicht, F-Erhöhen klären. Aufwand mittel–hoch (Offline-Abgleich).
 
 ---
@@ -74,7 +82,7 @@
 - [x] Im Plan-Tag: Übung hinzufügen (vorhandene wählen oder neu anlegen), entfernen, per Ziehen sortieren
 - [x] Lokal getestet (eingebauter Browser, iPhone-Größe, hell/dunkel)
 - [ ] Nutzer: auf dem iPhone testen (Ziehen mit dem Finger!)
-- [ ] Fix: Schrift in der oberen Leiste auf dem iPhone verschwommen (v0.2.1 + v0.2.2 halfen nicht; v0.2.3: Statusleiste `default` + feste deckende Leiste + 12-px-Streifen) – Bestätigung vom Nutzer offen
+- [ ] Fix: Schrift in der oberen Leiste auf dem iPhone verschwommen (v0.2.1–v0.2.3 halfen nicht) – v0.2.4: Testseite `test-oben.html` zur Ursachensuche, Ergebnisse vom Nutzer offen
 - [x] A11: aktuelles Gewicht pro Übung im Übungsformular (Migration 4)
 
 ## Phase 4 – Training eintragen (A3, A12)

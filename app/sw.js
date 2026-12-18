@@ -7,12 +7,13 @@
 // WICHTIG: Bei jeder Änderung an App-Dateien VERSION erhöhen, damit
 // iPhones die neue Version laden.
 
-const VERSION = 'gym-v6';
+const VERSION = 'gym-v7';
 
 // Die "App-Hülle": alles, was zum Starten nötig ist
 const APP_SHELL = [
   './',
   './index.html',
+  './test-oben.html',   // vorübergehend: Fehlersuche Unschärfe oben
   './manifest.webmanifest',
   './css/app.css',
   './js/app.js',

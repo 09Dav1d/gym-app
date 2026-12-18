@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <!-- VORÜBERGEHENDE TESTSEITE (Fehlersuche "Unschärfe oben", v0.2.4).
+       Wird wieder gelöscht, sobald die Ursache gefunden ist.
+       Gleiche Kopfzeilen wie index.html, damit sich die Seite in der
+       Home-Bildschirm-App genauso verhält wie die echte App. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gym – Test oben</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Gym">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="color-scheme" content="light dark">
+  <link rel="manifest" href="manifest.webmanifest">
+  <!-- Das echte App-Design: Variante "jetzt" ist damit genau wie in der App -->
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    /* ---- Varianten: jede ändert nur die obere Leiste ---- */
+
+    /* rot: Leiste knallrot. Wird dann auch der Bereich hinter der
+       Statusleiste (Uhrzeit) rot, erkennt iOS die Leiste. */
+    .v-rot .navbar { background: #ff3b30; color: #fff; }
+    .v-rot .navbar .nav-back, .v-rot .navbar .link-button { color: #fff; }
+
+    /* ohne-streifen: der 12-px-Streifen aus app.css wird abgeschaltet */
+    .v-ohne-streifen::before { display: none !important; }
+
+    /* sticky: Leiste klebt beim Scrollen oben, statt fest zu schweben */
+    .v-sticky .navbar { position: sticky; }
+    .v-sticky .page.has-navbar { padding-top: 0; }
+    .v-sticky .navbar { margin: 0 -16px 8px; }
+
+    /* tief: Leiste 64 px höher, die Schrift sitzt also weiter unten.
+       Ist sie dann scharf, liegt der Fehler im oberen Unschärfe-Streifen. */
+    .v-tief .navbar {
+      height: calc(var(--safe-top) + var(--navbar-h) + 64px);
+      padding-top: calc(var(--safe-top) + 64px);
+    }
+    .v-tief .page.has-navbar { padding-top: calc(var(--safe-top) + var(--navbar-h) + 72px); }
+
+    /* nichts: keine feste Leiste, kein Streifen. Vergleich: so sieht die
+       Unschärfe ohne jede Gegenmaßnahme aus. */
+    .v-nichts::before { display: none !important; }
+    .v-nichts .navbar { position: static; margin: 0 -16px 8px; }
+    .v-nichts .page.has-navbar { padding-top: 0; }
+
+    /* ---- Umschalter unten (deckend, ohne Milchglas) ---- */
+    .switcher {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 8px 8px calc(8px + var(--safe-bottom));
+      background: var(--card);
+      border-top: 0.5px solid var(--separator);
+    }
+    .switcher a {
+      display: grid;
+      place-items: center;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--fill);
+      color: var(--text);
+      font-size: 14px;
+      text-decoration: none;
+    }
+    .switcher a.on { background: var(--accent); color: #fff; font-weight: 600; }
+    .page { padding-bottom: calc(110px + var(--safe-bottom)); }
+
+    /* Messpunkt für env(safe-area-inset-top) */
+    #probe { position: absolute; visibility: hidden; height: env(safe-area-inset-top, 0px); }
+  </style>
+</head>
+<body>
+  <main class="page has-navbar">
+    <header class="navbar">
+      <a class="nav-back" href="./#/einstellungen">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>Übungen</span>
+      </a>
+      <h1 class="nav-title">Übung</h1>
+      <button class="link-button strong nav-action" type="button">Sichern</button>
+    </header>
+
+    <p class="section-title">Variante</p>
+    <div class="group">
+      <div class="row"><span class="row-label" id="variant-name"></span></div>
+    </div>
+    <p class="footnote left" id="variant-hint"></p>
+
+    <p class="section-title">Messwerte</p>
+    <div class="group" id="info"></div>
+
+    <p class="section-title">Zum Scrollen</p>
+    <div class="group" id="filler"></div>
+  </main>
+
+  <nav class="switcher" id="switcher"></nav>
+  <div id="probe"></div>
+
+  <script>
+    // Welche Variante? Steht in der Adresse, z. B. test-oben.html?v=rot
+    const VARIANTS = {
+      'jetzt':          ['Wie jetzt', 'Genau wie die App (v0.2.3): feste, deckende Leiste + 12-px-Streifen.'],
+      'rot':            ['Leiste rot', 'Wird der Bereich hinter der Uhrzeit auch rot? Dann erkennt iOS die Leiste.'],
+      'ohne-streifen':  ['Ohne Streifen', 'Wie jetzt, aber ohne den 12-px-Streifen.'],
+      'sticky':         ['Sticky', 'Leiste klebt oben (sticky) statt fest zu schweben.'],
+      'tief':           ['Tief', 'Leiste 64 px höher – Schrift sitzt weiter unten.'],
+      'nichts':         ['Nichts', 'Keine Gegenmaßnahme – zum Vergleich.'],
+    };
+    const v = new URLSearchParams(location.search).get('v');
+    const key = v in VARIANTS ? v : 'jetzt';
+    document.body.classList.add('v-' + key);
+    document.getElementById('variant-name').textContent = VARIANTS[key][0];
+    document.getElementById('variant-hint').textContent = VARIANTS[key][1];
+
+    document.getElementById('switcher').innerHTML = Object.entries(VARIANTS)
+      .map(([k, [name]]) =>
+        `<a href="test-oben.html?v=${k}" class="${k === key ? 'on' : ''}">${name}</a>`)
+      .join('');
+
+    // Messwerte: zeigen, wie das iPhone die Seite wirklich darstellt
+    const iosMatch = navigator.userAgent.match(/OS (\d+)_(\d+)(?:_(\d+))?/);
+    const rows = [
+      ['Home-Bildschirm-App', matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'ja' : 'nein'],
+      ['iOS-Version', iosMatch ? iosMatch.slice(1).filter(Boolean).join('.') : 'unbekannt'],
+      ['Abstand oben (safe-area)', document.getElementById('probe').offsetHeight + ' px'],
+      ['Fenster', innerWidth + ' × ' + innerHeight + ' px'],
+      ['Bildschirm', screen.width + ' × ' + screen.height + ' px'],
+      ['Pixeldichte', String(devicePixelRatio)],
+      ['Cache-Version', '…'],
+    ];
+    const info = document.getElementById('info');
+    info.innerHTML = rows.map(([label, value], i) =>
+      `<div class="row"><span class="row-label">${label}</span>` +
+      `<span class="row-value" data-i="${i}">${value}</span></div>`).join('');
+
+    // Welche Version liegt im Cache des Service Workers? (z. B. gym-v7)
+    if ('caches' in window) {
+      caches.keys().then((keys) => {
+        info.querySelector('[data-i="6"]').textContent = keys.join(', ') || 'keiner';
+      });
+    }
+
+    // Viele Zeilen, damit man Inhalt unter die Leiste scrollen kann
+    document.getElementById('filler').innerHTML = Array.from({ length: 30 }, (_, i) =>
+      `<div class="row"><span class="row-label">Zeile ${i + 1}</span>` +
+      `<span class="row-value">Beispieltext</span></div>`).join('');
+  </script>
+</body>
+</html>
