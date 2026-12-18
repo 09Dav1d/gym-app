@@ -22,7 +22,9 @@
 - **18.12.2026:** Phase-3-Fragen geklärt: ein Plan, Sortieren per Ziehen, Übungen zentral + im Plan-Tag anlegbar.
 - **18.12.2026:** Phase 3 gebaut (v0.2.0, Service Worker `gym-v3`): Plan-Tab mit Umschalter „Tage | Übungen“, Tage anlegen/umbenennen/Wochentage/löschen/sortieren, Übungen anlegen/ändern/archivieren/wiederherstellen/löschen (nur ohne Einträge), im Tag hinzufügen/entfernen/sortieren. Keine DB-Änderung nötig. Lokal mit dem Konto des Nutzers getestet (375×812, hell/dunkel, XSS-Name, Eingabeprüfung, alle DB-Änderungen per SQL kontrolliert); Testdaten danach wieder im Ausgangszustand.
 - **Offen:** Phase 3 auf dem iPhone testen (Nutzer) – besonders das Ziehen am Griff ≡. Neue Frage F-Plan-Offline (siehe `05-…`).
-- **Nächster Schritt:** Phase 4 (Training eintragen), vorher F-Vorausfüllen + F-Plan-Offline klären. Aufwand mittel–hoch (Offline-Abgleich).
+- **18.12.2026:** Nutzer hat eigenen Plan angelegt (Push, Pull, Oberkörper). Rückmeldung vom iPhone: Schrift in der oberen Leiste verschwommen → behoben (v0.2.1, `gym-v4`, Milchglas hinter die Schrift). Neu A11 „aktuelles Gewicht pro Übung“: Migration 4 (`current_weight_kg`) eingespielt, Advisors ohne neue Hinweise, Feld im Übungsformular. Neu A12 „Nächstes Mal erhöhen“ (nur im Training) → Phase 4.
+- **Offen:** Fix der Leiste + Gewicht-Feld auf dem iPhone prüfen (Nutzer).
+- **Nächster Schritt:** Phase 4 (Training eintragen), vorher F-Vorausfüllen, F-Plan-Offline, F-Aktuelles-Gewicht, F-Erhöhen klären. Aufwand mittel–hoch (Offline-Abgleich).
 
 ---
 
@@ -69,8 +71,10 @@
 - [x] Im Plan-Tag: Übung hinzufügen (vorhandene wählen oder neu anlegen), entfernen, per Ziehen sortieren
 - [x] Lokal getestet (eingebauter Browser, iPhone-Größe, hell/dunkel)
 - [ ] Nutzer: auf dem iPhone testen (Ziehen mit dem Finger!)
+- [x] Fix: Schrift in der oberen Leiste auf dem iPhone verschwommen (v0.2.1)
+- [x] A11: aktuelles Gewicht pro Übung im Übungsformular (Migration 4)
 
-## Phase 4 – Training eintragen (A3)
+## Phase 4 – Training eintragen (A3, A12)
 **Aufwand:** mittel · **Tools:** frontend-design, eingebauter Browser
 
 - [ ] Plan + Übungen offline verfügbar machen (zum Eintragen ohne Empfang nötig) – Umfang siehe F-Plan-Offline
@@ -78,6 +82,7 @@
 - [ ] Offline speichern (IndexedDB) + automatischer Abgleich mit Supabase bei Empfang
 - [ ] Anzeige „nicht synchronisiert“, solange etwas nur lokal liegt
 - [ ] Werte nachträglich ändern
+- [ ] A12: während der Übung „Nächstes Mal erhöhen“ markieren (Details: F-Erhöhen)
 - [ ] Letzte Werte als Vorschlag vorausfüllen (❓ bestätigen)
 
 ## Phase 5 – Steigerungs-Vorschläge (A4, A5)

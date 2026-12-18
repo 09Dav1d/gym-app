@@ -36,4 +36,7 @@
 | 18.12.2026 | Plugins **supabase** und **frontend-design** installiert und werden genutzt | Wunsch des Nutzers: Plugins aktiv einsetzen |
 | 18.12.2026 | **Archivieren** einer Übung entfernt sie automatisch aus allen Plan-Tagen; Wiederherstellen fügt sie nicht automatisch wieder ein | Nutzer; alte Trainings behalten die Übung |
 | 18.12.2026 | Übungsliste im Plan-Tab über **Umschalter „Tage \| Übungen“** oben | Nutzer; iOS-typisch |
+| 18.12.2026 | **Aktuelles Gewicht** als Spalte `exercises.current_weight_kg` (Migration 4), im Übungsformular jederzeit änderbar; bei Körpergewicht = Zusatzgewicht, bei Cardio keins | Nutzer (A11) |
+| 18.12.2026 | **„Nächstes Mal erhöhen“** nur im Training markierbar → Teil von Phase 4 | Nutzer (A12) |
+| 18.12.2026 | Milchglas-Effekt der oberen Leiste liegt auf einer eigenen Ebene (`::before`) hinter der Schrift | iOS-Safari zeichnete die Schrift sonst verschwommen/abgedunkelt (Screenshot des Nutzers) |
 | 18.12.2026 | **Endgültig löschen** nur für Übungen ohne Trainings-Einträge (z. B. Tippfehler), sonst nur archivieren | Nutzer; die DB verhindert das Löschen mit Einträgen zusätzlich (`on delete restrict`) |

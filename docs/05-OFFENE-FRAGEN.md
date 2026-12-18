@@ -31,6 +31,8 @@
 |---|---|---|---|
 | F-Progression | Wiederholungsbereich-Standard (z. B. 8–12)? Steigerungsschritt (2,5 kg / 1,25 kg / je Übung)? Ab wann „zu lange“? **Neu wegen F-Logging:** Trägst du die *geschafften* Wiederholungen ein (z. B. „3×12 geschafft“) oder nur das Ziel? Davon hängt ab, ob die App „Ziel erreicht → steigern“ erkennen kann oder nur nach Zeit erinnert. | Double Progression, pro Übung einstellbar, Hinweis nach ca. 3 Wochen gleicher Last (umgerechnet in Einheiten) | |
 | F-Vorausfüllen | Beim Training die letzten Werte vorausfüllen? | ja | |
+| F-Aktuelles-Gewicht | Wenn du im Training ein anderes Gewicht einträgst: Soll das **aktuelle Gewicht** der Übung (A11) automatisch darauf springen? | ja – dann stimmt es immer mit dem letzten Training überein | |
+| F-Erhöhen | Was passiert nach „Nächstes Mal erhöhen“ (A12)? Beim nächsten Training aktuelles Gewicht + Steigerung vorschlagen? Und: ersetzt das die automatischen Vorschläge (A4) oder kommt es dazu? | Vorschlag Gewicht + Steigerung; A4 bleibt zusätzlich als Erinnerung | |
 | F-Plan-Offline | Plan ändern geht im Moment nur mit Internet (Phase 3). Für Phase 4 muss der Plan offline **lesbar** sein. Reicht das, oder soll auch das **Ändern** des Plans offline gehen? | Offline nur lesen, Ändern mit Internet (einfacher, weniger Abgleich-Konflikte) | |
 | F-Heatmap | Zählt jeder Tag mit eingetragenem Training als Gym-Tag? Nur an/aus oder Farbabstufung? Kalenderjahr oder letzte 365 Tage? Monatsansicht: Kalender-Monat oder letzte 30 Tage? Farben für dich / die andere Person? | | |
 | F-Widget | Welche Widget-Größe (klein/mittel/groß)? Auch Sperrbildschirm? (Ein ganzes Jahr = 365 Kästchen passt nur in mittel/groß gut) | | |

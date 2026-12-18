@@ -71,7 +71,7 @@ function settingsContent(user) {
       <button class="row row-button destructive" id="logout" type="button">Abmelden</button>
     </div>
 
-    <p class="footnote">Gym · Version 0.2.0 (Phase 3)</p>`;
+    <p class="footnote">Gym · Version 0.2.1 (Phase 3)</p>`;
 }
 
 // Kaputte Adressen (z. B. "%E0") sollen die App nicht abstürzen lassen

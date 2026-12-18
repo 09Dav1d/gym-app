@@ -322,10 +322,21 @@ a:focus-visible, button:focus-visible {
   gap: 4px;
   margin: 0 -16px 8px;
   padding: var(--safe-top) 8px 0;
+  border-bottom: 0.5px solid var(--separator);
+  isolation: isolate;            /* eigene Ebene für den Hintergrund unten */
+}
+
+/* Milchglas-Hintergrund als eigene Ebene HINTER der Schrift.
+   Liegt der Effekt direkt auf der Leiste, zeichnet Safari auf dem iPhone
+   auch die Schrift darin verschwommen und dunkler. */
+.navbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: var(--navbar-bg);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
-  border-bottom: 0.5px solid var(--separator);
 }
 
 .nav-back {

@@ -21,6 +21,8 @@ Nebenziel: dabei **Programmieren und SQL lernen**.
 | A8 | **Trainings-Erinnerung** | App erinnert, an welchem Tag man laut Plan ins Gym soll |
 | A9 | **Monats- oder Jahresansicht** wählbar (18.12.) | „zu wählen zwischen Monats- und Jahresansicht, was die Trainingshäufigkeit betrifft“ |
 | A10 | **Gemeinsamer Häufigkeits-Überblick** – einstellbar (18.12.) | „einstellen können, dass ich auch einen gemeinsamen Trainingsüberblick für die Häufigkeit habe, z. B. mit zwei unterschiedlichen Farben“ |
+| A11 | **Aktuelles Gewicht pro Übung** jederzeit eintragen (18.12.) | „das Gewicht für die jeweilige Übung immer eintragen können“ |
+| A12 | **„Nächstes Mal erhöhen“** markieren – nur während des Trainings (18.12.) | „nur während der Übung soll man eintragen können, dass man beim nächsten Mal das Gewicht erhöhen will“ |
 
 > Daten der Personen sind **komplett getrennt** (18.12.). A10 ist die einzige Ausnahme und nur, wenn eingeschaltet – Details siehe F-Gemeinsam.
 

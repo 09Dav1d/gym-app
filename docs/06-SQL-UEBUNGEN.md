@@ -8,7 +8,7 @@
 
 | Tabelle | Wichtige Spalten |
 |---|---|
-| `exercises` | `id`, `name`, `type`, `rep_min`, `rep_max`, `increment_kg`, `archived` |
+| `exercises` | `id`, `name`, `type`, `current_weight_kg`, `rep_min`, `rep_max`, `increment_kg`, `archived` |
 | `plan_days` | `id`, `name`, `weekdays` |
 | `plan_day_exercises` | `plan_day_id`, `exercise_id`, `position` |
 | `workouts` | `id`, `date`, `plan_day_id` |

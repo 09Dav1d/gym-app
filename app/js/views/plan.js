@@ -352,7 +352,7 @@ async function exerciseForm(page, current, { id, dayId }) {
   const isNew = !id;
   const back = dayId ? href('plan', 'tag', dayId) : href('plan', 'uebungen');
   const ex = exercise ?? {
-    name: '', type: 'weight', rep_min: null, rep_max: null,
+    name: '', type: 'weight', current_weight_kg: null, rep_min: null, rep_max: null,
     target_sets: null, increment_kg: null, archived: false,
   };
   let type = ex.type;
@@ -376,6 +376,15 @@ async function exerciseForm(page, current, { id, dayId }) {
       </div>
 
       <div id="targets" ${type === 'cardio' ? 'hidden' : ''}>
+        <p class="section-title">Aktuell</p>
+        <div class="group">
+          <label class="row">
+            <span class="row-label" id="weight-label">${weightLabel(type)}</span>
+            <input class="num" name="current_weight_kg" inputmode="decimal" value="${esc(kgInput(ex.current_weight_kg))}" placeholder="Optional">
+            <span class="unit">kg</span>
+          </label>
+        </div>
+
         <p class="section-title">Ziel</p>
         <div class="group">
           <label class="row">
@@ -418,6 +427,7 @@ async function exerciseForm(page, current, { id, dayId }) {
       });
       page.querySelector('#targets').hidden = type === 'cardio';
       page.querySelector('#targets-note').textContent = targetsNote(type);
+      page.querySelector('#weight-label').textContent = weightLabel(type);
     });
   });
 
@@ -488,22 +498,30 @@ function readExerciseForm(form, type) {
   if (!name) return 'Bitte einen Namen eingeben.';
 
   if (type === 'cardio') {
-    return { name, type, target_sets: null, rep_min: null, rep_max: null, increment_kg: null };
+    return {
+      name, type, current_weight_kg: null,
+      target_sets: null, rep_min: null, rep_max: null, increment_kg: null,
+    };
   }
 
   const sets = wholeNumber(f.target_sets.value);
   const repMin = wholeNumber(f.rep_min.value);
   const repMax = wholeNumber(f.rep_max.value);
   const increment = kgNumber(f.increment_kg.value);
+  const weight = kgNumber(f.current_weight_kg.value, 9999);
 
   if ([sets, repMin, repMax].some(Number.isNaN)) {
     return 'Sätze und Wiederholungen bitte als ganze Zahl ab 1 eingeben.';
   }
+  if (Number.isNaN(weight)) return 'Gewicht bitte als Zahl in kg eingeben, z. B. 62,5.';
   if (Number.isNaN(increment)) return 'Steigerung bitte als Zahl in kg eingeben, z. B. 2,5.';
   if (repMin && repMax && repMin > repMax) {
     return 'Bei den Wiederholungen muss „von“ kleiner oder gleich „bis“ sein.';
   }
-  return { name, type, target_sets: sets, rep_min: repMin, rep_max: repMax, increment_kg: increment };
+  return {
+    name, type, current_weight_kg: weight,
+    target_sets: sets, rep_min: repMin, rep_max: repMax, increment_kg: increment,
+  };
 }
 
 // "" → null (leer = nicht angegeben), "12" → 12, alles andere → NaN (Fehler)
@@ -515,13 +533,14 @@ function wholeNumber(text) {
   return n >= 1 && n <= 999 ? n : NaN;
 }
 
-// Kilogramm mit Komma oder Punkt, höchstens 2 Nachkommastellen ("2,5" → 2.5)
-function kgNumber(text) {
+// Kilogramm mit Komma oder Punkt, höchstens 2 Nachkommastellen ("2,5" → 2.5).
+// max = größter erlaubter Wert (passend zur Spalte in der Datenbank).
+function kgNumber(text, max = 999) {
   const t = text.trim().replace(',', '.');
   if (!t) return null;
   if (!/^\d+(\.\d{1,2})?$/.test(t)) return NaN;
   const n = Number(t);
-  return n <= 999 ? n : NaN;
+  return n <= max ? n : NaN;
 }
 
 
@@ -645,10 +664,15 @@ function weekdaysText(weekdays) {
   return [...weekdays].sort((x, y) => x - y).map((n) => WEEKDAYS[n - 1].short).join(', ');
 }
 
-// Kurze Beschreibung unter dem Namen, z. B. "Gewicht, 3 × 8–12, +2,5 kg"
+// Kurze Beschreibung unter dem Namen, z. B. "60 kg, 3 × 8–12"
+// bzw. "Körpergewicht + 5 kg, 3 × 5–10". Die Steigerung steht nur im Formular.
 function exerciseSummary(ex) {
   if (ex.type === 'cardio') return TYPES.cardio;
-  const parts = [TYPES[ex.type]];
+  const parts = [];
+
+  const weight = ex.current_weight_kg;
+  if (ex.type === 'weight') parts.push(weight != null ? `${kg(weight)} kg` : TYPES.weight);
+  else parts.push(weight ? `${TYPES.bodyweight} + ${kg(weight)} kg` : TYPES.bodyweight);
 
   const min = ex.rep_min, max = ex.rep_max;
   const reps = min && max ? (min === max ? `${min}` : `${min}–${max}`) : (min || max || '');
@@ -656,7 +680,6 @@ function exerciseSummary(ex) {
   else if (ex.target_sets) parts.push(`${ex.target_sets} Sätze`);
   else if (reps) parts.push(`${reps} Wdh.`);
 
-  if (ex.increment_kg) parts.push(`+${Number(ex.increment_kg).toLocaleString('de-DE')} kg`);
   return parts.join(', ');
 }
 
@@ -664,6 +687,16 @@ function targetsNote(type) {
   return type === 'bodyweight'
     ? 'Alles optional. Steigerung = Zusatzgewicht pro Schritt. Wird später für die Steigerungs-Vorschläge gebraucht.'
     : 'Alles optional. Wird später für die Steigerungs-Vorschläge gebraucht.';
+}
+
+// Zahl deutsch schreiben: 62.5 → "62,5"
+function kg(value) {
+  return Number(value).toLocaleString('de-DE');
+}
+
+// Bei Körpergewicht trägt man nur das Zusatzgewicht ein
+function weightLabel(type) {
+  return type === 'bodyweight' ? 'Zusatzgewicht' : 'Gewicht';
 }
 
 function kgInput(value) {

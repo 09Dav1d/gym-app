@@ -21,7 +21,8 @@ async function run(query) {
 
 // Die Spalten einer Übung, die die App braucht (nicht "*", damit klar ist,
 // was gelesen wird).
-const EXERCISE_COLS = 'id, name, type, rep_min, rep_max, target_sets, increment_kg, archived';
+const EXERCISE_COLS =
+  'id, name, type, current_weight_kg, rep_min, rep_max, target_sets, increment_kg, archived';
 
 // Deutsch sortieren ("Übung" bei U, nicht hinter Z)
 const byName = (a, b) => a.name.localeCompare(b.name, 'de');

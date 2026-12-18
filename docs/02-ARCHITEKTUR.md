@@ -80,7 +80,7 @@ app/
 
 | Tabelle | Zweck | Wichtige Spalten |
 |---|---|---|
-| `exercises` | Übungen | `name`, `type` (`weight` / `bodyweight` / `cardio`), `rep_min`, `rep_max`, `target_sets`, `increment_kg`, `archived` |
+| `exercises` | Übungen | `name`, `type` (`weight` / `bodyweight` / `cardio`), `current_weight_kg` (A11), `rep_min`, `rep_max`, `target_sets`, `increment_kg`, `archived` |
 | `plan_days` | Trainingstage im Plan (z. B. „Push“) | `name`, `weekday` (0–6, evtl. leer), `position` |
 | `plan_day_exercises` | Welche Übungen an welchem Plan-Tag | `plan_day_id`, `exercise_id`, `position` |
 | `workouts` | Ein Gym-Besuch | `date`, `plan_day_id`, `notes` |
