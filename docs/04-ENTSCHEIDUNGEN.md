@@ -29,4 +29,8 @@
 | 18.12.2026 | Design: hell/dunkel **folgt dem iPhone**, Hauptfarbe **Blau**, App-Name **„Gym“**, **Apple-Stil** (klare Listen, große Titel, Tab-Leiste) | Wunsch des Nutzers (F-Design) |
 | 18.12.2026 | supabase-js **vom CDN (jsDelivr), Version gepinnt**, offline über Service Worker | Kein Build-Tool nötig; feste Version = keine Überraschungen |
 | 18.12.2026 | Veröffentlichung per **GitHub Actions**, nur Ordner `app/` | `docs/` ist Doku und soll nicht als Website erscheinen |
+| 18.12.2026 | Tabs **Training · Plan · Übersicht · Einstellungen** bestätigt | Nutzer |
+| 18.12.2026 | **Ein** Trainingsplan mit beliebig vielen Tagen (keine mehreren Pläne) | Nutzer; einfacher, passt zum bestehenden Schema |
+| 18.12.2026 | Reihenfolge per **Ziehen** (Bearbeiten-Modus mit Griff ≡, wie iOS) | Nutzer |
+| 18.12.2026 | Übungen: zentrale Liste **und** „Übung hinzufügen“ im Plan-Tag (vorhandene wählen oder neu anlegen); eine Übung kann an mehreren Tagen vorkommen | Nutzer; Verlauf bleibt pro Übung erhalten |
 | 18.12.2026 | Plugins **supabase** und **frontend-design** installiert und werden genutzt | Wunsch des Nutzers: Plugins aktiv einsetzen |

@@ -19,7 +19,8 @@
 - **18.12.2026:** Design geklärt (iPhone-Modus, Blau, „Gym“, Apple-Stil). Phase 2 gebaut: PWA (Manifest, Icons, Service Worker), Login, Tab-Leiste mit 4 Tabs (Platzhalter), lokal getestet (hell/dunkel, Offline-Cache, Eingabeprüfung). GitHub Pages per Actions: https://09dav1d.github.io/gym-app/
 - **18.12.2026:** Fix v0.1.1: schwarzer Balken unter der Tab-Leiste (iOS-Höhenfehler in Home-Bildschirm-Apps) – `html`-Mindesthöhe + verlängerter Leisten-Hintergrund; Updates laden jetzt sofort (Service Worker `gym-v2`). Vom Nutzer auf dem iPhone bestätigt: Balken weg ✅.
 - **Offen:** SQL-Übungen 1–4 (Nutzer, jederzeit). Login + „Zum Home-Bildschirm“ auf dem iPhone testen (Nutzer).
-- **Nächster Schritt:** Nach iPhone-Test → Phase 3 (Plan & Übungen), Aufwand mittel.
+- **18.12.2026:** Phase-3-Fragen geklärt: ein Plan, Sortieren per Ziehen, Übungen zentral + im Plan-Tag anlegbar.
+- **Nächster Schritt:** Phase 3 (Plan & Übungen), Aufwand mittel.
 
 ---
 
@@ -53,16 +54,17 @@
 
 - [x] PWA-Grundlage: `manifest.webmanifest`, App-Icons (`tools/make-icons.mjs`), Service Worker, Vollbild auf dem iPhone
 - [x] Verbindung zu Supabase, Login (E-Mail + Passwort, deutsche Fehlermeldungen)
-- [x] Navigation / Grundlayout: Tabs Training · Plan · Übersicht · Einstellungen (Abmelden) – 🟡 Tab-Aufteilung vom Nutzer noch zu bestätigen
+- [x] Navigation / Grundlayout: Tabs Training · Plan · Übersicht · Einstellungen (Abmelden) – vom Nutzer bestätigt
 - [x] Lokal getestet (375×812, hell/dunkel, Cache, Eingabeprüfung) – Login selbst nur vom Nutzer testbar
 - [x] GitHub Pages per Actions-Workflow (`.github/workflows/pages.yml`, veröffentlicht nur `app/`)
-- [ ] Nutzer: auf dem iPhone öffnen, anmelden, „Zum Home-Bildschirm“, Offline-Start testen
+- [x] Nutzer: auf dem iPhone geöffnet, angemeldet, Home-Bildschirm – läuft (Balken-Fix bestätigt)
 
 ## Phase 3 – Trainingsplan & Übungen (A1, A2)
 **Aufwand:** mittel · **Tools:** frontend-design, eingebauter Browser
 
-- [ ] Übungen anlegen, umbenennen, ändern, archivieren
-- [ ] Plan-Tage anlegen und Übungen zuordnen / sortieren
+- [ ] Übungen anlegen, umbenennen, ändern (Art, Wdh.-Bereich, Sätze, Steigerung), archivieren – zentrale Übungsliste
+- [ ] Plan-Tage anlegen, umbenennen, Wochentage wählen, löschen, per Ziehen sortieren
+- [ ] Im Plan-Tag: Übung hinzufügen (vorhandene wählen oder neu anlegen), entfernen, per Ziehen sortieren
 
 ## Phase 4 – Training eintragen (A3)
 **Aufwand:** mittel · **Tools:** frontend-design, eingebauter Browser
