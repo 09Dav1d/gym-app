@@ -17,7 +17,7 @@
 - **Hinweis:** Supabase-Plugin-Skills waren in der Sitzung nicht ladbar (Plugin nach Sitzungsstart aktiviert) → Doku über Context7 genutzt. In neuer Sitzung erneut versuchen.
 - **18.12.2026:** Registrierung abgeschaltet (per API geprüft: `signup_disabled`), Konto des Nutzers angelegt. Testdaten eingespielt (5 Übungen, 2 Plan-Tage, 23 Trainings 2.11.–18.12., alle mit `notes = 'TESTDATEN'`).
 - **18.12.2026:** Design geklärt (iPhone-Modus, Blau, „Gym“, Apple-Stil). Phase 2 gebaut: PWA (Manifest, Icons, Service Worker), Login, Tab-Leiste mit 4 Tabs (Platzhalter), lokal getestet (hell/dunkel, Offline-Cache, Eingabeprüfung). GitHub Pages per Actions: https://09dav1d.github.io/gym-app/
-- **18.12.2026:** Fix v0.1.1: schwarzer Balken unter der Tab-Leiste (iOS-Höhenfehler in Home-Bildschirm-Apps) – `html`-Mindesthöhe + verlängerter Leisten-Hintergrund; Updates laden jetzt sofort (Service Worker `gym-v2`). Auf dem iPhone noch vom Nutzer zu bestätigen.
+- **18.12.2026:** Fix v0.1.1: schwarzer Balken unter der Tab-Leiste (iOS-Höhenfehler in Home-Bildschirm-Apps) – `html`-Mindesthöhe + verlängerter Leisten-Hintergrund; Updates laden jetzt sofort (Service Worker `gym-v2`). Vom Nutzer auf dem iPhone bestätigt: Balken weg ✅.
 - **Offen:** SQL-Übungen 1–4 (Nutzer, jederzeit). Login + „Zum Home-Bildschirm“ auf dem iPhone testen (Nutzer).
 - **Nächster Schritt:** Nach iPhone-Test → Phase 3 (Plan & Übungen), Aufwand mittel.
 
