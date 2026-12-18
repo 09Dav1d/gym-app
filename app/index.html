@@ -11,8 +11,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Gym">
-  <!-- black-translucent: Statusleiste (Uhrzeit, Akku) liegt durchsichtig über der App -->
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- default: Die App beginnt UNTER der Statusleiste (Uhrzeit, Akku).
+       Früher stand hier "black-translucent" (App läuft unter die Statusleiste).
+       Damit legt iOS 26 aber immer einen Unschärfe-Effekt über den oberen
+       Bildschirmrand – die Schrift oben war verschwommen.
+       ACHTUNG: iOS merkt sich diese Einstellung beim "Zum Home-Bildschirm".
+       Nach einer Änderung das App-Symbol löschen und neu hinzufügen. -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">

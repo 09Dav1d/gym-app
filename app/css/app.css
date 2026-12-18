@@ -71,19 +71,25 @@ html, body {
 
 button, input { font: inherit; color: inherit; }
 
-/* Deckender Streifen hinter der Statusleiste (Uhrzeit, Akku) – auf jeder
-   Seite. Grund: siehe Kommentar bei .navbar (iOS-26-Unschärfe oben).
-   In Safari ist --safe-top 0, dann ist der Streifen unsichtbar. */
-body::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--safe-top);
-  background: var(--bg);
-  z-index: 6;
-  pointer-events: none;
+/* Deckender Streifen ganz oben – nur in der Home-Bildschirm-App
+   ("standalone"), auf jeder Seite.
+   Grund: iOS 26 legt oben einen Unschärfe-Effekt über die Seite, AUSSER es
+   liegt dort ein festes (position: fixed), deckendes Element in voller
+   Breite. Unter ca. 12 px Höhe erkennt iOS es nicht – deshalb 12 px.
+   Seiten mit oberer Leiste (.navbar) erfüllen das schon selbst; die Leiste
+   liegt darüber (höherer z-index), der Streifen stört dort nicht. */
+@media (display-mode: standalone) {
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: calc(var(--safe-top) + 12px);
+    background: var(--bg);
+    z-index: 4;
+    pointer-events: none;
+  }
 }
 
 .icon {
@@ -331,6 +337,8 @@ a:focus-visible, button:focus-visible {
    Fläche, wenn oben ein FEST angeheftetes Element (position: fixed) mit
    DECKENDER Farbe liegt. "sticky" erkennt iOS dabei nicht, Milchglas
    (halb durchsichtig) auch nicht – deshalb beides hier nicht.
+   Zusätzlich nötig: Statusleiste "default" statt "black-translucent"
+   (siehe index.html) – mit "black-translucent" bleibt die Unschärfe immer.
    Weil die feste Leiste über der Seite schwebt, bekommt die Seite oben
    so viel Abstand, wie die Leiste hoch ist. */
 .page.has-navbar { padding-top: calc(var(--safe-top) + var(--navbar-h) + 8px); }
