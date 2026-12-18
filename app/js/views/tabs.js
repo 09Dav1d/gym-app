@@ -65,5 +65,5 @@ function settingsContent(user) {
       <button class="row row-button destructive" id="logout" type="button">Abmelden</button>
     </div>
 
-    <p class="footnote">Gym · Version 0.1 (Phase 2)</p>`;
+    <p class="footnote">Gym · Version 0.1.1 (Phase 2)</p>`;
 }

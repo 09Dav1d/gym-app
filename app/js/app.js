@@ -15,7 +15,19 @@ import { renderTabs } from './views/tabs.js';
 const root = document.getElementById('app');
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch((err) =>
+  // Gab es beim Start schon einen Service Worker? Dann ist ein späterer
+  // Wechsel ein Update → Seite einmal neu laden, damit die neue Version
+  // sofort sichtbar ist (statt erst beim übernächsten Öffnen).
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController && !reloading) {
+      reloading = true;
+      location.reload();
+    }
+  });
+
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch((err) =>
     console.warn('Service Worker konnte nicht registriert werden:', err)
   );
 }

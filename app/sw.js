@@ -7,7 +7,7 @@
 // WICHTIG: Bei jeder Änderung an App-Dateien VERSION erhöhen, damit
 // iPhones die neue Version laden.
 
-const VERSION = 'gym-v1';
+const VERSION = 'gym-v2';
 
 // Die "App-Hülle": alles, was zum Starten nötig ist
 const APP_SHELL = [
@@ -28,7 +28,11 @@ const APP_SHELL = [
 // 1) Installieren: App-Hülle in den Cache legen
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(VERSION).then((cache) => cache.addAll(APP_SHELL))
+    // cache: 'reload' = am Browser-Zwischenspeicher vorbei direkt vom Server
+    // holen, damit wirklich die neue Version im Cache landet.
+    caches.open(VERSION).then((cache) =>
+      cache.addAll(APP_SHELL.map((url) => new Request(url, { cache: 'reload' })))
+    )
   );
   self.skipWaiting(); // neue Version sofort aktivieren
 });
