@@ -71,14 +71,7 @@ function settingsContent(user) {
       <button class="row row-button destructive" id="logout" type="button">Abmelden</button>
     </div>
 
-    <!-- Vorübergehend: Testseite zur Fehlersuche "Unschärfe oben".
-         Wird gelöscht, sobald die Ursache gefunden ist. -->
-    <p class="section-title">Fehlersuche</p>
-    <div class="group">
-      <a class="row row-button" href="test-oben.html">Test: Unschärfe oben</a>
-    </div>
-
-    <p class="footnote">Gym · Version 0.2.4 (Phase 3)</p>`;
+    <p class="footnote">Gym · Version 0.2.5 (Phase 3)</p>`;
 }
 
 // Kaputte Adressen (z. B. "%E0") sollen die App nicht abstürzen lassen

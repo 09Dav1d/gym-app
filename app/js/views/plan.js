@@ -548,11 +548,9 @@ function kgNumber(text, max = 999) {
 // HTML-Bausteine
 // =====================================================================
 
-// Seite in den Inhaltsbereich schreiben. Unterseiten (mit Navigationsleiste
-// oben) brauchen oben keinen eigenen Abstand – den hat die Leiste.
+// Seite in den Inhaltsbereich schreiben und nach oben scrollen.
 function show(page, html) {
   page.innerHTML = html;
-  page.classList.toggle('has-navbar', !!page.querySelector('.navbar'));
   window.scrollTo(0, 0);
 }
 

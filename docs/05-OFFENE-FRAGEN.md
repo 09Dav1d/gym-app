@@ -29,7 +29,7 @@
 
 | ID | Frage | Vorschlag | Antwort |
 |---|---|---|---|
-| F-Unschärfe | Was zeigt die Testseite (Einstellungen → „Test: Unschärfe oben“) in der Home-Bildschirm-App? Messwerte (iOS-Version, safe-area oben, Fenster) + je Variante: Schrift oben scharf? Farbe hinter der Uhrzeit? | Screenshots von „Wie jetzt“, „Leiste rot“, „Tief“ | |
+| F-Unschärfe | Was zeigt die Testseite in der Home-Bildschirm-App? | – | ✅ Nicht mehr nötig: Nutzer sah, dass Unterseiten seit v0.2.3 scharf sind, nur die Plan-Startseite nicht → Ursache gefunden, Fix v0.2.5 – 18.12. |
 
 ## Vor Phase 4–8 klären
 

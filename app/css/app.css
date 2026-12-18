@@ -71,25 +71,26 @@ html, body {
 
 button, input { font: inherit; color: inherit; }
 
-/* Deckender Streifen ganz oben – nur in der Home-Bildschirm-App
-   ("standalone"), auf jeder Seite.
-   Grund: iOS 26 legt oben einen Unschärfe-Effekt über die Seite, AUSSER es
-   liegt dort ein festes (position: fixed), deckendes Element in voller
-   Breite. Unter ca. 12 px Höhe erkennt iOS es nicht – deshalb 12 px.
-   Seiten mit oberer Leiste (.navbar) erfüllen das schon selbst; die Leiste
-   liegt darüber (höherer z-index), der Streifen stört dort nicht. */
-@media (display-mode: standalone) {
-  body::before {
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: calc(var(--safe-top) + 12px);
-    background: var(--bg);
-    z-index: 4;
-    pointer-events: none;
-  }
+/* Deckende Fläche ganz oben – auf JEDER Seite, 44 px hoch (+ Statusleiste).
+   Grund: Die Home-Bildschirm-App legt bei iOS 26 unter der Statusleiste
+   einen Unschärfe-Streifen über die Seite, der etwa 44 px in die Seite
+   hineinreicht. Liegt dort ein festes (position: fixed), deckendes Element
+   in voller Breite, zeigt iOS stattdessen eine einfarbige Fläche.
+   Ergebnis vom iPhone (v0.2.3): Die Schrift in der 44-px-Leiste der
+   Unterseiten war scharf; Knöpfe direkt unter einem nur 12 px hohen
+   Streifen (Plan-Startseite) blieben verschwommen. Deshalb hier überall
+   44 px – und in diesen Bereich kommt nur Inhalt fester Leisten
+   (.navbar, .toolbar), nie scrollender Seiteninhalt. */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--safe-top) + var(--navbar-h));
+  background: var(--bg);
+  z-index: 4;
+  pointer-events: none;
 }
 
 .icon {
@@ -100,8 +101,9 @@ button, input { font: inherit; color: inherit; }
 
 /* ---------- Seitenaufbau ---------- */
 
+/* Oben so viel Abstand, wie die feste Fläche/Leiste hoch ist (siehe body::before) */
 .page {
-  padding: calc(var(--safe-top) + 12px) 16px
+  padding: calc(var(--safe-top) + var(--navbar-h) + 8px) 16px
            calc(var(--tabbar-h) + var(--safe-bottom) + 24px);
   max-width: 640px;
   margin: 0 auto;
@@ -295,13 +297,21 @@ a:focus-visible, button:focus-visible {
 
 /* ---------- Knöpfe oben ---------- */
 
-/* Zeile über dem großen Titel ("Bearbeiten" links, "+" rechts) */
+/* Leiste über dem großen Titel ("Bearbeiten" links, "+" rechts).
+   Fest angeheftet und deckend wie .navbar (Grund: siehe body::before),
+   aber ohne Trennlinie – wie bei Apple über großen Titeln. */
 .toolbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 44px;
-  margin: -8px -8px -4px;
+  height: calc(var(--safe-top) + var(--navbar-h));
+  padding: var(--safe-top) max(8px, calc(50% - 312px)) 0;
+  background: var(--bg);
 }
 
 .link-button {
@@ -339,9 +349,7 @@ a:focus-visible, button:focus-visible {
    (halb durchsichtig) auch nicht – deshalb beides hier nicht.
    Zusätzlich nötig: Statusleiste "default" statt "black-translucent"
    (siehe index.html) – mit "black-translucent" bleibt die Unschärfe immer.
-   Weil die feste Leiste über der Seite schwebt, bekommt die Seite oben
-   so viel Abstand, wie die Leiste hoch ist. */
-.page.has-navbar { padding-top: calc(var(--safe-top) + var(--navbar-h) + 8px); }
+   Den Abstand oben für die Leiste hat .page schon (gilt für alle Seiten). */
 
 .navbar {
   position: fixed;
