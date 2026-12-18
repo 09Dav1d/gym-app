@@ -7,7 +7,7 @@
 // WICHTIG: Bei jeder Änderung an App-Dateien VERSION erhöhen, damit
 // iPhones die neue Version laden.
 
-const VERSION = 'gym-v8';
+const VERSION = 'gym-v9';
 
 // Die "App-Hülle": alles, was zum Starten nötig ist
 const APP_SHELL = [
@@ -20,10 +20,14 @@ const APP_SHELL = [
   './js/supabase.js',
   './js/ui.js',
   './js/data.js',
+  './js/store.js',
+  './js/sync.js',
   './js/sortable.js',
   './js/views/login.js',
   './js/views/tabs.js',
   './js/views/plan.js',
+  './js/views/training.js',
+  './js/views/common.js',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
 ];
@@ -55,8 +59,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;            // Schreiben nie aus dem Cache
   const url = new URL(req.url);
 
-  // Datenbank-Anfragen (Supabase) NICHT cachen – die regelt später die
-  // Offline-Warteschlange der App selbst (Phase 4).
+  // Datenbank-Anfragen (Supabase) NICHT cachen – offline arbeitet die App
+  // mit ihrem eigenen Speicher (js/store.js) und gleicht später ab (js/sync.js).
   if (url.hostname.endsWith('.supabase.co')) return;
 
   // Eigene Dateien + Bibliothek vom CDN:

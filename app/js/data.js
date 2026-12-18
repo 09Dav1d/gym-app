@@ -1,94 +1,159 @@
-// Datenzugriff für Plan-Tage und Übungen.
+// Datenzugriff für Plan, Übungen und Trainings.
 //
-// Alle Datenbank-Abfragen dieser Seiten stehen hier gesammelt. Die Seiten
-// (views/plan.js) rufen nur diese Funktionen auf und müssen nichts über
-// Supabase wissen.
+// Seit Phase 4 "offline-first": Alle Funktionen lesen und schreiben NUR
+// den lokalen Speicher auf dem iPhone (store.js). Jede Änderung legt
+// zusätzlich einen Eintrag in die Warteschlange; sync.js lädt sie hoch,
+// sobald Empfang da ist. Deshalb funktioniert alles auch ohne Internet.
 //
-// Wichtig zur Sicherheit: Wir schicken nie eine user_id mit. Die Datenbank
-// setzt sie selbst (default auth.uid()), und die RLS-Regeln sorgen dafür,
-// dass jede Person nur ihre eigenen Zeilen sieht und ändert.
+// Die Seiten (views/…) rufen nur diese Funktionen auf und wissen nichts
+// über IndexedDB oder Supabase.
+//
+// Sicherheit: Wir schicken nie eine user_id mit. Die Datenbank setzt sie
+// selbst (default auth.uid()), und RLS sorgt dafür, dass jede Person nur
+// ihre eigenen Zeilen hochladen, sehen und ändern kann.
 
-import { supabase } from './supabase.js';
-
-// Kleiner Helfer: supabase-js liefert { data, error }. Wir machen daraus
-// "Ergebnis zurückgeben oder Fehler werfen" – dann reicht in den Seiten ein
-// einziges try/catch.
-async function run(query) {
-  const { data, error, count } = await query;
-  if (error) throw error;
-  return count ?? data;
-}
-
-// Die Spalten einer Übung, die die App braucht (nicht "*", damit klar ist,
-// was gelesen wird).
-const EXERCISE_COLS =
-  'id, name, type, current_weight_kg, rep_min, rep_max, target_sets, increment_kg, archived';
+import * as store from './store.js';
+import { scheduleSync, normalize } from './sync.js';
 
 // Deutsch sortieren ("Übung" bei U, nicht hinter Z)
 const byName = (a, b) => a.name.localeCompare(b.name, 'de');
+
+// Neue IDs entstehen schon auf dem iPhone (UUID = weltweit eindeutige
+// Zufalls-ID). So hat ein offline angelegtes Training sofort seine
+// endgültige ID, und beim Hochladen entsteht nichts doppelt.
+const newId = () => crypto.randomUUID();
+
+// Zeitstempel für changed_at. Jeder Aufruf liefert eine etwas spätere Zeit
+// als der vorige – auch wenn zwei Änderungen in derselben Millisekunde
+// passieren. Sonst könnte "letzte Änderung gewinnt" sie nicht ordnen.
+let lastStamp = 0;
+function stamp() {
+  lastStamp = Math.max(Date.now(), lastStamp + 1);
+  return new Date(lastStamp).toISOString();
+}
+
+// Fehler im gleichen Format wie Postgres (code), damit errorText() in ui.js
+// sie übersetzen kann.
+function dbError(code) {
+  return Object.assign(new Error(code), { code });
+}
+
+
+// ---------------------------------------------------------------------
+// Bausteine für Änderungen
+// ---------------------------------------------------------------------
+// Jede Funktion liefert { changes, ops }: was lokal gespeichert wird und
+// was in die Warteschlange kommt. save() speichert alles gemeinsam.
+
+function insert(table, fields) {
+  const t = stamp();
+  const row = normalize(table, { created_at: t, ...fields, changed_at: t });
+  // created_at nur lokal (zum Sortieren); die Datenbank setzt ihr eigenes
+  const { created_at, ...toServer } = row;
+  return {
+    changes: [{ store: table, put: row }],
+    ops: [{ kind: 'insert', table, row: toServer }],
+  };
+}
+
+// row = die aktuelle lokale Zeile; key = Schlüssel-Felder, z. B. { id }
+function update(table, row, key, fields) {
+  const at = stamp();
+  return {
+    changes: [{ store: table, put: normalize(table, { ...row, ...fields, changed_at: at }) }],
+    ops: [{ kind: 'update', table, match: key, fields, at }],
+  };
+}
+
+// toServer = false: nur lokal löschen, weil die Datenbank das selbst macht
+// (z. B. "on delete cascade" beim Löschen eines Plan-Tags)
+function remove(table, localKey, match, toServer = true) {
+  return {
+    changes: [{ store: table, delete: localKey }],
+    ops: toServer ? [{ kind: 'delete', table, match }] : [],
+  };
+}
+
+async function save(...parts) {
+  await store.commit(parts.flatMap((p) => p.changes), parts.flatMap((p) => p.ops));
+  scheduleSync();
+}
+
+const all = (table) => store.getAll(table);
+async function find(table, id) {
+  return (await all(table)).find((r) => r.id === id) ?? null;
+}
 
 
 // ---------------------------------------------------------------------
 // Plan-Tage
 // ---------------------------------------------------------------------
 
-// Alle Plan-Tage in der eingestellten Reihenfolge. Pro Tag nur die IDs der
-// zugeordneten Übungen – reicht, um "3 Übungen" anzuzeigen.
-export function listDays() {
-  return run(
-    supabase
-      .from('plan_days')
-      .select('id, name, weekdays, position, plan_day_exercises(exercise_id)')
-      .order('position')
-      .order('created_at')
-  );
+const byPosition = (a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at);
+
+// Alle Plan-Tage in der eingestellten Reihenfolge. Pro Tag die IDs der
+// zugeordneten (nicht archivierten) Übungen – reicht für "3 Übungen".
+export async function listDays() {
+  const { plan_days, plan_day_exercises, exercises } =
+    await store.getAllMany(['plan_days', 'plan_day_exercises', 'exercises']);
+  const active = new Set(exercises.filter((e) => !e.archived).map((e) => e.id));
+  return plan_days.sort(byPosition).map((day) => ({
+    ...day,
+    plan_day_exercises: plan_day_exercises
+      .filter((p) => p.plan_day_id === day.id && active.has(p.exercise_id))
+      .map((p) => ({ exercise_id: p.exercise_id })),
+  }));
 }
 
-// Ein Plan-Tag mit seinen Übungen (sortiert nach position).
-// "exercise:exercises(...)" holt die verknüpfte Übung gleich mit und nennt
-// das Feld "exercise" (ein JOIN, den supabase-js für uns baut).
+// Ein Plan-Tag mit seinen Übungen (sortiert nach position)
 export async function getDay(id) {
-  const day = await run(
-    supabase
-      .from('plan_days')
-      .select(`id, name, weekdays,
-               plan_day_exercises(position, exercise:exercises(${EXERCISE_COLS}))`)
-      .eq('id', id)
-      .order('position', { referencedTable: 'plan_day_exercises' })
-      .maybeSingle()                      // null statt Fehler, wenn es ihn nicht gibt
-  );
+  const { plan_days, plan_day_exercises, exercises } =
+    await store.getAllMany(['plan_days', 'plan_day_exercises', 'exercises']);
+  const day = plan_days.find((d) => d.id === id);
   if (!day) return null;
-  // Sicherheitsnetz: archivierte Übungen nie im Plan zeigen
-  day.exercises = day.plan_day_exercises
-    .filter((row) => row.exercise && !row.exercise.archived)
-    .map((row) => ({ ...row.exercise, position: row.position }));
-  delete day.plan_day_exercises;
-  return day;
+  const byId = new Map(exercises.map((e) => [e.id, e]));
+  return {
+    ...day,
+    exercises: plan_day_exercises
+      .filter((p) => p.plan_day_id === id)
+      .sort((a, b) => a.position - b.position)
+      .map((p) => ({ ...byId.get(p.exercise_id), position: p.position }))
+      .filter((ex) => ex.id && !ex.archived),     // archivierte nie im Plan zeigen
+  };
 }
 
 export async function createDay({ name, weekdays, position }) {
-  const row = await run(
-    supabase.from('plan_days').insert({ name, weekdays, position }).select('id').single()
+  const id = newId();
+  await save(insert('plan_days', { id, name, weekdays, position }));
+  return id;
+}
+
+export async function updateDay(id, fields) {
+  const row = await find('plan_days', id);
+  if (row) await save(update('plan_days', row, { id }, fields));
+}
+
+// Löschen: In der Datenbank verschwinden die Zuordnungen zu Übungen
+// automatisch (on delete cascade), Trainings bleiben (on delete set null).
+// Lokal machen wir dasselbe von Hand, ohne es extra hochzuladen.
+export async function deleteDay(id) {
+  const { plan_day_exercises, workouts } = await store.getAllMany(['plan_day_exercises', 'workouts']);
+  await save(
+    remove('plan_days', id, { id }),
+    ...plan_day_exercises
+      .filter((p) => p.plan_day_id === id)
+      .map((p) => remove('plan_day_exercises', [p.plan_day_id, p.exercise_id], null, false)),
+    ...workouts
+      .filter((w) => w.plan_day_id === id)
+      .map((w) => ({ changes: [{ store: 'workouts', put: { ...w, plan_day_id: null } }], ops: [] })),
   );
-  return row.id;
 }
 
-export function updateDay(id, fields) {
-  return run(supabase.from('plan_days').update(fields).eq('id', id));
-}
-
-// Löschen: die Zuordnungen zu Übungen verschwinden automatisch mit
-// (on delete cascade), Trainings bleiben erhalten (on delete set null).
-export function deleteDay(id) {
-  return run(supabase.from('plan_days').delete().eq('id', id));
-}
-
-// Neue Reihenfolge speichern: jede Zeile bekommt ihre Position 0, 1, 2 …
-// Bei einer Handvoll Tagen sind ein paar kleine Updates völlig in Ordnung.
-export function reorderDays(ids) {
-  return Promise.all(
-    ids.map((id, position) => run(supabase.from('plan_days').update({ position }).eq('id', id)))
-  );
+// Neue Reihenfolge: jede Zeile bekommt ihre Position 0, 1, 2 …
+export async function reorderDays(ids) {
+  const days = await all('plan_days');
+  await save(...ids.map((id, position) =>
+    update('plan_days', days.find((d) => d.id === id), { id }, { position })));
 }
 
 
@@ -96,29 +161,26 @@ export function reorderDays(ids) {
 // Übungen eines Plan-Tags
 // ---------------------------------------------------------------------
 
-export function addToDay(dayId, exerciseId, position) {
-  return run(
-    supabase.from('plan_day_exercises').insert({ plan_day_id: dayId, exercise_id: exerciseId, position })
-  );
+export async function addToDay(dayId, exerciseId, position) {
+  const rows = await all('plan_day_exercises');
+  if (rows.some((p) => p.plan_day_id === dayId && p.exercise_id === exerciseId)) {
+    throw dbError('23505');                            // "ist schon in diesem Tag"
+  }
+  await save(insert('plan_day_exercises', { plan_day_id: dayId, exercise_id: exerciseId, position }));
 }
 
-export function removeFromDay(dayId, exerciseId) {
-  return run(
-    supabase.from('plan_day_exercises').delete().eq('plan_day_id', dayId).eq('exercise_id', exerciseId)
-  );
+export async function removeFromDay(dayId, exerciseId) {
+  await save(remove('plan_day_exercises', [dayId, exerciseId],
+                    { plan_day_id: dayId, exercise_id: exerciseId }));
 }
 
-export function reorderDayExercises(dayId, exerciseIds) {
-  return Promise.all(
-    exerciseIds.map((exerciseId, position) =>
-      run(
-        supabase.from('plan_day_exercises')
-          .update({ position })
-          .eq('plan_day_id', dayId)
-          .eq('exercise_id', exerciseId)
-      )
-    )
-  );
+export async function reorderDayExercises(dayId, exerciseIds) {
+  const rows = await all('plan_day_exercises');
+  await save(...exerciseIds.map((exerciseId, position) => {
+    const key = { plan_day_id: dayId, exercise_id: exerciseId };
+    const row = rows.find((p) => p.plan_day_id === dayId && p.exercise_id === exerciseId);
+    return update('plan_day_exercises', row, key, { position });
+  }));
 }
 
 
@@ -127,28 +189,38 @@ export function reorderDayExercises(dayId, exerciseIds) {
 // ---------------------------------------------------------------------
 
 export async function listExercises() {
-  const rows = await run(supabase.from('exercises').select(EXERCISE_COLS));
-  return rows.sort(byName);
+  return (await all('exercises')).sort(byName);
 }
 
 export function getExercise(id) {
-  return run(supabase.from('exercises').select(EXERCISE_COLS).eq('id', id).maybeSingle());
+  return find('exercises', id);
 }
 
 export async function createExercise(fields) {
-  const row = await run(supabase.from('exercises').insert(fields).select('id').single());
-  return row.id;
+  const id = newId();
+  await save(insert('exercises', {
+    type: 'weight', archived: false, increase_next: false, ...fields, id,
+  }));
+  return id;
 }
 
-export function updateExercise(id, fields) {
-  return run(supabase.from('exercises').update(fields).eq('id', id));
+export async function updateExercise(id, fields) {
+  const row = await find('exercises', id);
+  if (row) await save(update('exercises', row, { id }, fields));
 }
 
 // Archivieren (Entscheidung 18.12.): Übung ausblenden UND aus allen
 // Plan-Tagen entfernen. Alte Trainings-Einträge bleiben unberührt.
 export async function archiveExercise(id) {
-  await updateExercise(id, { archived: true });
-  await run(supabase.from('plan_day_exercises').delete().eq('exercise_id', id));
+  const row = await find('exercises', id);
+  const links = (await all('plan_day_exercises')).filter((p) => p.exercise_id === id);
+  await save(
+    update('exercises', row, { id }, { archived: true }),
+    // In der Datenbank mit EINEM Befehl alle Zuordnungen löschen …
+    { changes: [], ops: [{ kind: 'delete', table: 'plan_day_exercises', match: { exercise_id: id } }] },
+    // … lokal jede einzeln
+    ...links.map((p) => remove('plan_day_exercises', [p.plan_day_id, p.exercise_id], null, false)),
+  );
 }
 
 export function restoreExercise(id) {
@@ -156,16 +228,121 @@ export function restoreExercise(id) {
 }
 
 // Gibt es schon Trainings-Einträge mit dieser Übung?
-// head: true = nur zählen, keine Zeilen herunterladen.
 export async function exerciseHasEntries(id) {
-  const count = await run(
-    supabase.from('workout_entries').select('id', { count: 'exact', head: true }).eq('exercise_id', id)
-  );
-  return count > 0;
+  return (await all('workout_entries')).some((e) => e.exercise_id === id);
 }
 
 // Endgültig löschen – nur ohne Einträge. Die Datenbank verweigert es
-// ohnehin, falls doch welche existieren (on delete restrict).
-export function deleteExercise(id) {
-  return run(supabase.from('exercises').delete().eq('id', id));
+// zusätzlich (on delete restrict), falls woanders doch Einträge entstanden.
+export async function deleteExercise(id) {
+  if (await exerciseHasEntries(id)) throw dbError('23503');
+  const links = (await all('plan_day_exercises')).filter((p) => p.exercise_id === id);
+  await save(
+    remove('exercises', id, { id }),
+    ...links.map((p) => remove('plan_day_exercises', [p.plan_day_id, p.exercise_id], null, false)),
+  );
+}
+
+
+// ---------------------------------------------------------------------
+// Trainings (Phase 4)
+// ---------------------------------------------------------------------
+
+// Neueste zuerst: nach Datum, bei gleichem Datum nach Anlegezeit
+const newestFirst = (a, b) => b.date.localeCompare(a.date) || b.created_at.localeCompare(a.created_at);
+
+// Die letzten Trainings mit Name des Plan-Tags und Anzahl der Übungen
+export async function listWorkouts(limit = 20) {
+  const { workouts, workout_entries, plan_days } =
+    await store.getAllMany(['workouts', 'workout_entries', 'plan_days']);
+  const dayName = new Map(plan_days.map((d) => [d.id, d.name]));
+  return workouts.sort(newestFirst).slice(0, limit).map((w) => ({
+    ...w,
+    dayName: dayName.get(w.plan_day_id) ?? null,
+    entryCount: workout_entries.filter((e) => e.workout_id === w.id).length,
+  }));
+}
+
+// Ein Training mit seinen Einträgen (oder null)
+export async function getWorkout(id) {
+  const { workouts, workout_entries } = await store.getAllMany(['workouts', 'workout_entries']);
+  const workout = workouts.find((w) => w.id === id);
+  if (!workout) return null;
+  return { ...workout, entries: workout_entries.filter((e) => e.workout_id === id) };
+}
+
+// Letzter Eintrag einer Übung (für "Zuletzt …" und zum Vorausfüllen).
+// exceptWorkoutId: das gerade geöffnete Training nicht mitzählen.
+export async function lastEntry(exerciseId, exceptWorkoutId) {
+  const { workouts, workout_entries } = await store.getAllMany(['workouts', 'workout_entries']);
+  const byId = new Map(workouts.map((w) => [w.id, w]));
+  const candidates = workout_entries
+    .filter((e) => e.exercise_id === exerciseId && e.workout_id !== exceptWorkoutId && byId.has(e.workout_id))
+    .map((e) => ({ ...e, date: byId.get(e.workout_id).date, workoutCreated: byId.get(e.workout_id).created_at }))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.workoutCreated.localeCompare(a.workoutCreated));
+  return candidates[0] ?? null;
+}
+
+// Einen Eintrag speichern.
+//   workout: { id, date, plan_day_id } – gibt es das Training noch nicht
+//            (erste gesicherte Übung), wird es jetzt angelegt.
+//   values:  { weight_kg, sets, reps, duration_min, distance_km }
+//   increaseNext: Schalter "Nächstes Mal erhöhen" war an
+// Außerdem (Entscheidungen 18.12.): Das eingetragene Gewicht wird zum
+// aktuellen Gewicht der Übung.
+export async function saveEntry({ workout, exercise, values, increaseNext }) {
+  const { workouts, workout_entries } = await store.getAllMany(['workouts', 'workout_entries']);
+  const parts = [];
+
+  if (!workouts.some((w) => w.id === workout.id)) {
+    parts.push(insert('workouts', {
+      id: workout.id, date: workout.date, plan_day_id: workout.plan_day_id, notes: null,
+    }));
+  }
+
+  const existing = workout_entries.find((e) => e.workout_id === workout.id && e.exercise_id === exercise.id);
+  if (existing) {
+    parts.push(update('workout_entries', existing, { id: existing.id }, values));
+  } else {
+    parts.push(insert('workout_entries', {
+      id: newId(), workout_id: workout.id, exercise_id: exercise.id, ...values,
+    }));
+  }
+
+  // Übung anpassen – beides in EINER Änderung
+  const exFields = {};
+  if (exercise.type !== 'cardio' && values.weight_kg != null &&
+      Number(values.weight_kg) !== Number(exercise.current_weight_kg)) {
+    exFields.current_weight_kg = values.weight_kg;
+  }
+  if (increaseNext && !exercise.increase_next) exFields.increase_next = true;
+  if (Object.keys(exFields).length) {
+    parts.push(update('exercises', exercise, { id: exercise.id }, exFields));
+  }
+
+  await save(...parts);
+}
+
+export async function deleteEntry(id) {
+  await save(remove('workout_entries', id, { id }));
+}
+
+export async function updateWorkout(id, fields) {
+  const row = await find('workouts', id);
+  if (row) await save(update('workouts', row, { id }, fields));
+}
+
+// Training löschen: Einträge verschwinden in der Datenbank automatisch
+// (on delete cascade), lokal von Hand.
+export async function deleteWorkout(id) {
+  const entries = (await all('workout_entries')).filter((e) => e.workout_id === id);
+  await save(
+    remove('workouts', id, { id }),
+    ...entries.map((e) => remove('workout_entries', e.id, null, false)),
+  );
+}
+
+// Hinweis "Heute erhöhen!" wegtippen
+export function dismissIncrease(exerciseId) {
+  return updateExercise(exerciseId, { increase_next: false });
 }

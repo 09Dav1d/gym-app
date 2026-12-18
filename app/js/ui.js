@@ -27,6 +27,8 @@ Object.assign(ICON_PATHS, {
   plus: '<path d="M12 5v14M5 12h14"/>',
   grip: '<path d="M4 8h16M4 12h16M4 16h16"/>',
   minus: '<path d="M7 12h10"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  up: '<path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/>',
 });
 
 export function icon(name) {
@@ -51,8 +53,9 @@ export function toast(message) {
 
 // Fehler von Supabase/Postgres in verständliches Deutsch übersetzen.
 // Die Codes sind Postgres-Fehlernummern (z. B. 23505 = "gibt es schon").
+// Seit Phase 4 speichert die App alles zuerst auf dem iPhone – fehlender
+// Empfang ist deshalb kein Fehler mehr (siehe data.js / sync.js).
 export function errorText(error) {
-  if (!navigator.onLine) return 'Keine Internetverbindung. Der Plan braucht im Moment Internet.';
   switch (error?.code) {
     case '23503': return 'Diese Übung hat Trainings-Einträge. Du kannst sie nur archivieren.';
     case '23505': return 'Diese Übung ist schon in diesem Tag.';

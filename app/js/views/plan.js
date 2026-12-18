@@ -16,20 +16,8 @@
 
 import * as db from '../data.js';
 import { esc, icon, toast, errorText, href } from '../ui.js';
+import { WEEKDAYS, TYPES, navbar, rowText, emptyState, kg, kgInput, wholeNumber, kgNumber } from './common.js';
 import { makeSortable } from '../sortable.js';
-
-// ISO-Wochentage: 1 = Montag … 7 = Sonntag (wie in der Datenbank)
-const WEEKDAYS = [
-  { n: 1, short: 'Mo', long: 'Montag' },
-  { n: 2, short: 'Di', long: 'Dienstag' },
-  { n: 3, short: 'Mi', long: 'Mittwoch' },
-  { n: 4, short: 'Do', long: 'Donnerstag' },
-  { n: 5, short: 'Fr', long: 'Freitag' },
-  { n: 6, short: 'Sa', long: 'Samstag' },
-  { n: 7, short: 'So', long: 'Sonntag' },
-];
-
-const TYPES = { weight: 'Gewicht', bodyweight: 'Körpergewicht', cardio: 'Cardio' };
 
 // Jeder Seitenwechsel bekommt eine Nummer. Kommt eine langsame Antwort erst
 // an, wenn man schon woanders ist, wird sie ignoriert (sonst würde die alte
@@ -524,24 +512,6 @@ function readExerciseForm(form, type) {
   };
 }
 
-// "" → null (leer = nicht angegeben), "12" → 12, alles andere → NaN (Fehler)
-function wholeNumber(text) {
-  const t = text.trim();
-  if (!t) return null;
-  if (!/^\d+$/.test(t)) return NaN;
-  const n = Number(t);
-  return n >= 1 && n <= 999 ? n : NaN;
-}
-
-// Kilogramm mit Komma oder Punkt, höchstens 2 Nachkommastellen ("2,5" → 2.5).
-// max = größter erlaubter Wert (passend zur Spalte in der Datenbank).
-function kgNumber(text, max = 999) {
-  const t = text.trim().replace(',', '.');
-  if (!t) return null;
-  if (!/^\d+(\.\d{1,2})?$/.test(t)) return NaN;
-  const n = Number(t);
-  return n <= max ? n : NaN;
-}
 
 
 // =====================================================================
@@ -554,27 +524,10 @@ function show(page, html) {
   window.scrollTo(0, 0);
 }
 
-function navbar({ back, backLabel, title, action = '' }) {
-  return `
-    <header class="navbar">
-      <a class="nav-back" href="${esc(back)}">${icon('back')}<span>${esc(backLabel)}</span></a>
-      <h1 class="nav-title">${esc(title)}</h1>
-      <div class="nav-action">${action}</div>
-    </header>`;
-}
-
 function segmented(active) {
   const item = (key, label, link) => `
     <a href="${link}" class="${active === key ? 'selected' : ''}" ${active === key ? 'aria-current="page"' : ''}>${label}</a>`;
   return `<nav class="segmented" aria-label="Ansicht">${item('tage', 'Tage', href('plan'))}${item('uebungen', 'Übungen', href('plan', 'uebungen'))}</nav>`;
-}
-
-function rowText(title, subtitle) {
-  return `
-    <span class="row-text">
-      <span class="row-title">${esc(title)}</span>
-      ${subtitle ? `<span class="row-subtitle">${esc(subtitle)}</span>` : ''}
-    </span>`;
 }
 
 function dayRow(day, editing) {
@@ -642,10 +595,6 @@ function manageSection(ex, hasEntries) {
     <p class="footnote left">${note}${hasEntries ? ' Löschen geht nicht mehr, weil es schon Trainings mit dieser Übung gibt.' : ''}</p>`;
 }
 
-function emptyState(title, text) {
-  return `<div class="empty small"><p>${esc(title)}</p><p class="hint">${esc(text)}</p></div>`;
-}
-
 function messagePage(title, text) {
   return `
     ${navbar({ back: href('plan'), backLabel: 'Plan', title: '' })}
@@ -687,18 +636,9 @@ function targetsNote(type) {
     : 'Alles optional. Wird später für die Steigerungs-Vorschläge gebraucht.';
 }
 
-// Zahl deutsch schreiben: 62.5 → "62,5"
-function kg(value) {
-  return Number(value).toLocaleString('de-DE');
-}
-
 // Bei Körpergewicht trägt man nur das Zusatzgewicht ein
 function weightLabel(type) {
   return type === 'bodyweight' ? 'Zusatzgewicht' : 'Gewicht';
-}
-
-function kgInput(value) {
-  return value == null ? '' : String(Number(value)).replace('.', ',');
 }
 
 // Neue Übung kommt ans Ende des Tages

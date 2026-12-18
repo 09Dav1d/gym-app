@@ -45,3 +45,9 @@
 | 18.12.2026 | Gewicht im Training eingetragen → **aktuelles Gewicht** der Übung springt automatisch darauf | Nutzer (F-Aktuelles-Gewicht) |
 | 18.12.2026 | „Nächstes Mal erhöhen“ = nur **Hinweis „Heute erhöhen!“**, bleibt bis zum Wegtippen; kein automatisch höheres Gewicht | Nutzer (F-Erhöhen) |
 | 18.12.2026 | Plan + Übungen **offline lesbar und änderbar**, Abgleich bei Empfang; Konflikt: **letzte Änderung gewinnt** | Nutzer (F-Plan-Offline); nur eine Person ändert ihren Plan, daher reicht die einfache Regel |
+| 18.12.2026 | Training-Tab: oben **Vorschlag für heute** (Plan-Tag nach Wochentag), darunter **alle Plan-Tage**, darunter **„Letzte Trainings“** (antippen = ansehen, ändern, löschen, weitermachen) | Nutzer |
+| 18.12.2026 | Pro Übung eine **eigene Eingabe-Seite** (Felder, letzte Werte, Schalter „Nächstes Mal erhöhen“) | Nutzer; wie Apple-Apps |
+| 18.12.2026 | **Kein „Training beenden“** – jede Übung wird beim Sichern gespeichert | Nutzer; weniger Tippen |
+| 18.12.2026 | Plan-Tag antippen = **jedes Mal ein neues Training**; weitermachen über „Letzte Trainings“. Ein Training wird erst beim Sichern der ersten Übung angelegt (keine leeren Trainings) | Nutzer („Jedes Mal neu“); Zusammenführung mit „kein Beenden“ von Claude, dem Nutzer mitgeteilt |
+| 18.12.2026 | Im Training **„Übung hinzufügen“** (vorhandene Übung, nur für dieses Training, Plan bleibt gleich) | Nutzer |
+| 18.12.2026 | **Datum** eines Trainings änderbar (Standard: heute) – zum Nachtragen | Nutzer |

@@ -47,12 +47,33 @@ app/
    ├─ config.js            Supabase-URL + publishable Key (öffentlich, ok)
    ├─ supabase.js          supabase-js 2.120.1 vom CDN jsDelivr (fest gepinnt)
    ├─ ui.js                esc() gegen XSS, SVG-Icons, toast(), errorText(), href()
-   ├─ data.js              alle Abfragen für Plan-Tage + Übungen (Phase 3)
+   ├─ data.js              alle Daten-Funktionen (Plan, Übungen, Trainings) – nur lokal (Phase 4)
+   ├─ store.js             lokaler Speicher: IndexedDB + Warteschlange (outbox) (Phase 4)
+   ├─ sync.js              Abgleich mit Supabase: hochladen, herunterladen, Status (Phase 4)
    ├─ sortable.js          Sortieren per Ziehen am Griff ≡ (Pointer Events, ohne Bibliothek)
-   └─ views/               login.js, tabs.js, plan.js (Plan-Tab mit Unterseiten)
+   └─ views/               login.js, tabs.js, plan.js, training.js, common.js (gemeinsame Bausteine)
 ```
 
-- **Adressen (Hash-Router):** `#/<tab>/<unterseite…>`, z. B. `#/plan/tag/<id>/uebung/<id>`. `tabs.js` zerlegt die Adresse, `plan.js` zeichnet die passende Unterseite. Plan-Änderungen gehen direkt an Supabase (brauchen Internet).
+### Offline-first (Phase 4, 18.12.2026) ✅
+
+```
+ Seite (views/…) ──► data.js ──► store.js (IndexedDB auf dem iPhone)
+                                   ├─ Tabellen-Kopie (exercises, plan_days, …)
+                                   └─ outbox (Warteschlange der Änderungen)
+                                          │  sync.js, sobald Empfang da ist
+                                          ▼
+                                   Supabase (RLS wie bisher)
+```
+
+- **Lesen und Schreiben nur lokal.** Jede Änderung speichert die Zeile **und** einen Warteschlangen-Eintrag in **einer** IndexedDB-Transaktion. IDs (UUID) entstehen auf dem Gerät.
+- **Abgleich** (`sync.js`): beim Start, nach jeder Änderung (0,4 s gesammelt), bei `online` und beim Wieder-Öffnen der App. Erst Warteschlange hochladen (der Reihe nach; kein Empfang → abbrechen), dann – nur wenn sie leer ist – alles herunterladen (seitenweise à 1000 Zeilen) und die lokale Kopie ersetzen. Listen-Seiten werden neu gezeichnet, wenn sich etwas geändert hat (nicht Formulare, nicht im Bearbeiten-Modus).
+- **Warteschlangen-Arten:** `insert` = `upsert … ignoreDuplicates` (nichts doppelt bei Wiederholung), `update` = nur geänderte Felder **und nur, wenn `changed_at` in der DB älter ist** (letzte Änderung gewinnt, zeilenweise), `delete` = `match`. Vom Server endgültig abgelehnte Einträge (4xx außer 401/408/429) werden verworfen + Hinweis; vorübergehende Fehler (kein Empfang, 401, 5xx) bleiben liegen.
+- **`changed_at`** setzt die App (Uhrzeit der Änderung auf dem Gerät, streng steigend). `updated_at` (Trigger) bleibt = Zeit des Hochladens.
+- **Konto-Wechsel / Abmelden:** lokale Daten werden gelöscht; Abmelden warnt, wenn noch Änderungen warten.
+- **Erster Start** braucht einmal Internet (sonst Hinweis „Keine Verbindung“ + „Erneut versuchen“).
+- Grenze: Uhr des Geräts muss ungefähr stimmen (für „letzte Änderung gewinnt“).
+
+- **Adressen (Hash-Router):** `#/<tab>/<unterseite…>`, z. B. `#/plan/tag/<id>/uebung/<id>` oder `#/training/<id>/uebung/<id>`. `tabs.js` zerlegt die Adresse, `plan.js` / `training.js` zeichnen die passende Unterseite.
 - **Kein Build-Tool**, Vanilla JS mit ES-Modulen ✅ (bewährt, Nutzer hat nicht widersprochen).
 - **Service Worker:** App-Dateien + supabase-js „stale-while-revalidate“ (sofort aus Cache, im Hintergrund aktualisieren → neue Version erst beim **nächsten** Öffnen sichtbar). Supabase-API-Anfragen werden **nicht** gecacht.
 - **Hosting:** https://09dav1d.github.io/gym-app/ – GitHub Actions veröffentlicht bei jedem Push auf `main` (nur Änderungen in `app/`).
@@ -80,7 +101,7 @@ app/
 
 | Tabelle | Zweck | Wichtige Spalten |
 |---|---|---|
-| `exercises` | Übungen | `name`, `type` (`weight` / `bodyweight` / `cardio`), `current_weight_kg` (A11), `rep_min`, `rep_max`, `target_sets`, `increment_kg`, `archived` |
+| `exercises` | Übungen | `name`, `type` (`weight` / `bodyweight` / `cardio`), `current_weight_kg` (A11), `rep_min`, `rep_max`, `target_sets`, `increment_kg`, `archived`, `increase_next` (A12, Migration 5) |
 | `plan_days` | Trainingstage im Plan (z. B. „Push“) | `name`, `weekday` (0–6, evtl. leer), `position` |
 | `plan_day_exercises` | Welche Übungen an welchem Plan-Tag | `plan_day_id`, `exercise_id`, `position` |
 | `workouts` | Ein Gym-Besuch | `date`, `plan_day_id`, `notes` |
@@ -92,7 +113,7 @@ app/
 
 > Offline: Jeder Eintrag bekommt seine `id` (UUID) schon auf dem iPhone, damit beim späteren Hochladen nichts doppelt entsteht.
 
-Jede Tabelle: `id`, `user_id` (→ `auth.users`), `created_at`, RLS an.
+Jede Tabelle: `id`, `user_id` (→ `auth.users`), `created_at`, RLS an. Seit Migration 5 zusätzlich `changed_at` (exercises, plan_days, plan_day_exercises, workouts, workout_entries) für den Offline-Abgleich.
 
 ### Funktionen (API, nur für angemeldete Personen)
 
@@ -108,6 +129,7 @@ Jede Tabelle: `id`, `user_id` (→ `auth.users`), `created_at`, RLS an.
 - **Sicherheit:** 3× WARN „Signed-In Users Can Execute SECURITY DEFINER Function“ – **beabsichtigt**: die drei Funktionen oben müssen für angemeldete Personen aufrufbar sein und geben nur das Nötigste zurück. Bewusst akzeptiert.
 - Bekannte kleine Lücke (akzeptiert): `share_gym_days` verrät per `true/false`, ob es ein Konto zu einer E-Mail gibt – bei 2 Konten im geschlossenen Kreis unkritisch.
 - **Performance:** nur INFO „Unused Index“ – normal, weil die Datenbank noch leer ist.
+- **18.12.2026 (nach Migration 5):** keine neuen Hinweise durch die Migration. Zusätzlich gemeldet: WARN „Leaked Password Protection Disabled“ (Auth-Einstellung, nicht DB) → in Phase 9 prüfen (evtl. nur im bezahlten Plan verfügbar).
 
 ## Steigerungs-Logik – Vorschlag 🟡
 

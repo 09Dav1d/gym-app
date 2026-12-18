@@ -36,7 +36,10 @@
 - **18.12.2026:** Nutzer: In v0.2.3 sind die **Unterseiten scharf** ✅ (Schrift liegt in der festen 44-px-Leiste). Nur die **Plan-Startseite** war noch verschwommen: „Bearbeiten“/„+“ lagen im normalen Seiteninhalt direkt unter dem nur 12 px hohen Streifen. → **v0.2.5 (`gym-v8`):** deckende feste Fläche oben jetzt auf **allen** Seiten 44 px hoch (`body::before`, auch in Safari), „Bearbeiten“/„+“ (`.toolbar`) fest angeheftet wie `.navbar`, alle Seiten oben gleicher Abstand (`.page`). Testseite `test-oben.html` + Link wieder gelöscht (nicht mehr nötig). Lokal geprüft (375×812, hell/dunkel).
 - **18.12.2026:** Nutzer hat v0.2.5 auf dem iPhone geprüft: **oben überall scharf** ✅ – Unschärfe-Problem erledigt.
 - **18.12.2026:** Fragen für Phase 4 geklärt: Vorausfüllen mit letzten Werten (erstes Mal: aktuelles Gewicht + Vorgabe), aktuelles Gewicht springt automatisch mit, „Nächstes Mal erhöhen“ = Hinweis bis zum Wegtippen, Plan **offline auch änderbar** (letzte Änderung gewinnt).
-- **Nächster Schritt:** Phase 4 (Training eintragen) bauen. Aufwand **hoch** (Offline-Speicher + Abgleich auch für den Plan).
+- **18.12.2026:** Training-Tab-Fragen geklärt (Vorschlag für heute + alle Tage + letzte Trainings, eigene Seite pro Übung, kein „Beenden“, jedes Mal neues Training, Extra-Übung, Datum änderbar) → `04-ENTSCHEIDUNGEN.md`.
+- **18.12.2026:** **Phase 4 gebaut (v0.3.0, `gym-v9`):** Migration 5 (`increase_next`, `changed_at` auf 5 Tabellen) eingespielt, Advisors ohne neue Hinweise durch die Migration. Neu: `js/store.js` (IndexedDB + Warteschlange), `js/sync.js` (Hoch-/Herunterladen, „letzte Änderung gewinnt“ über `changed_at`), `data.js` arbeitet nur noch lokal, Training-Tab `js/views/training.js`, gemeinsame Bausteine `js/views/common.js`, Pille „nicht synchronisiert“, Abmelden warnt bei nicht hochgeladenen Änderungen. Lokal getestet mit dem Konto des Nutzers (375×812, hell/dunkel): Training anlegen, Vorausfüllen, **offline speichern** (Supabase blockiert) → Warteschlange → Abgleich, „letzte Änderung gewinnt“ (neuere DB-Änderung blieb), „Heute erhöhen!“ + Ausblenden, Entwurf ohne Speichern erzeugt kein Training, Training löschen, Plan-Funktionen (anlegen, hinzufügen, Duplikat, löschen). DB danach exakt im Ausgangszustand (23 Trainings, 57 Einträge, Bankdrücken 50 kg).
+- **Offen (Nutzer):** v0.3.0 auf dem iPhone testen – besonders im **Flugmodus** eintragen und danach mit Empfang prüfen, ob die Pille verschwindet.
+- **Nächster Schritt:** Phase 5 (Steigerungs-Vorschläge) – vorher F-Progression klären. Aufwand **hoch**.
 
 ---
 
@@ -89,15 +92,16 @@
 ## Phase 4 – Training eintragen (A3, A12)
 **Aufwand:** hoch (Offline-Speichern + Abgleich, auch für Plan-Änderungen) · **Tools:** frontend-design, supabase-Plugin, Context7 (IndexedDB/Service Worker), eingebauter Browser
 
-- [ ] Lokaler Speicher (IndexedDB) für Plan, Übungen und Trainings + Warteschlange für Änderungen
-- [ ] Plan + Übungen offline **lesbar und änderbar** (F-Plan-Offline); Abgleich bei Empfang, Konflikt: letzte Änderung gewinnt
-- [ ] Training starten (Plan-Tag wählen) und pro Übung Gewicht + Sätze × Wdh. eintragen
-- [ ] Vorausfüllen mit den letzten Werten; beim ersten Mal aktuelles Gewicht + Vorgabe (F-Vorausfüllen)
-- [ ] Eingetragenes Gewicht setzt automatisch das aktuelle Gewicht der Übung (F-Aktuelles-Gewicht)
-- [ ] Offline speichern + automatischer Abgleich mit Supabase bei Empfang
-- [ ] Anzeige „nicht synchronisiert“, solange etwas nur lokal liegt
-- [ ] Werte nachträglich ändern
-- [ ] A12: im Training „Nächstes Mal erhöhen“ markieren → Hinweis „Heute erhöhen!“ bei der Übung, bis er weggetippt wird (F-Erhöhen; braucht wahrscheinlich eine neue Spalte → Migration)
+- [x] Lokaler Speicher (IndexedDB) für Plan, Übungen und Trainings + Warteschlange für Änderungen
+- [x] Plan + Übungen offline **lesbar und änderbar** (F-Plan-Offline); Abgleich bei Empfang, Konflikt: letzte Änderung gewinnt
+- [x] Training starten (Plan-Tag wählen) und pro Übung Gewicht + Sätze × Wdh. eintragen
+- [x] Vorausfüllen mit den letzten Werten; beim ersten Mal aktuelles Gewicht + Vorgabe (F-Vorausfüllen)
+- [x] Eingetragenes Gewicht setzt automatisch das aktuelle Gewicht der Übung (F-Aktuelles-Gewicht)
+- [x] Offline speichern + automatischer Abgleich mit Supabase bei Empfang
+- [x] Anzeige „nicht synchronisiert“, solange etwas nur lokal liegt
+- [x] Werte nachträglich ändern
+- [x] A12: im Training „Nächstes Mal erhöhen“ markieren → Hinweis „Heute erhöhen!“ bei der Übung, bis er weggetippt wird (F-Erhöhen; braucht wahrscheinlich eine neue Spalte → Migration)
+- [ ] Nutzer: auf dem iPhone testen (auch im Flugmodus)
 
 ## Phase 5 – Steigerungs-Vorschläge (A4, A5)
 **Aufwand:** hoch · **Tools:** supabase-Plugin, Context7
@@ -132,6 +136,6 @@
 ## Phase 9 – Testen, Sicherheit, Feinschliff
 **Aufwand:** hoch · **Tools:** `/security-review`, `/code-review`, Supabase-Advisors, eingebauter Browser
 
-- [ ] Sicherheits-Review (RLS, Widget-Token, keine Geheimnisse im Repo)
+- [ ] Sicherheits-Review (RLS, Widget-Token, keine Geheimnisse im Repo; Advisor „Leaked Password Protection“ prüfen)
 - [ ] Test mit echten Trainings über 1–2 Wochen
 - [ ] Deine Wunschliste für Verbesserungen sammeln
