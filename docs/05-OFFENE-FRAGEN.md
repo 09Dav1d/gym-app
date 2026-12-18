@@ -22,7 +22,7 @@
 
 | ID | Frage | Vorschlag | Antwort |
 |---|---|---|---|
-| F-Design | Hell/dunkel? Lieblingsfarbe? App-Name? Vorbilder (Apps, die dir gefallen)? | | |
+| F-Design | Hell/dunkel? Lieblingsfarbe? App-Name? Vorbilder (Apps, die dir gefallen)? | | ✅ **Wie das iPhone** (hell/dunkel automatisch), Hauptfarbe **Blau** (= eigene Farbe in den Kästchen), Name **„Gym“**, Stil **wie Apple-Apps** (Fitness/Health) – 18.12. |
 | F-Offline | Hast du im Gym Handyempfang? Muss das Eintragen offline funktionieren? | | ✅ Meistens Empfang, aber **Eintragen muss auch offline funktionieren** – 18.12. |
 
 ## Vor Phase 4–8 klären

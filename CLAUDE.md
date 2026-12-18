@@ -68,6 +68,8 @@ Gym App/
 
 ## 7. Harte Regeln
 
+- Bei **jeder** Änderung an Dateien in `app/`: `VERSION` in `app/sw.js` erhöhen und neue Dateien in `APP_SHELL` eintragen – sonst sehen iPhones die alte Version.
+
 - Das Repo ist **öffentlich** (GitHub Pages). Keine persönlichen Daten (E-Mail, Alter, Schule, echte Trainingsdaten) in Dateien schreiben. Commits laufen mit der GitHub-noreply-Adresse (lokal in `.git/config` gesetzt).
 - **Niemals** Passwörter, den Supabase-`service_role`-Key oder andere Geheimnisse in Dateien schreiben oder committen. Nur der öffentliche `anon`/publishable Key darf in die App (der ist dafür gedacht; Schutz kommt über RLS).
 - Jede Tabelle bekommt **Row Level Security**.

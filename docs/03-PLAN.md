@@ -16,7 +16,9 @@
 - **18.12.2026:** Phase 1 Datenbank gebaut: 3 Migrationen eingespielt (7 Tabellen, RLS, Tage-Teilen), 16 Sicherheitstests bestanden (zurückgerollt, DB ist leer), Advisors geprüft.
 - **Hinweis:** Supabase-Plugin-Skills waren in der Sitzung nicht ladbar (Plugin nach Sitzungsstart aktiviert) → Doku über Context7 genutzt. In neuer Sitzung erneut versuchen.
 - **18.12.2026:** Registrierung abgeschaltet (per API geprüft: `signup_disabled`), Konto des Nutzers angelegt. Testdaten eingespielt (5 Übungen, 2 Plan-Tage, 23 Trainings 2.11.–18.12., alle mit `notes = 'TESTDATEN'`).
-- **Nächster Schritt:** Nutzer macht SQL-Übungen 1–4 (Claude gibt nur Hinweise). Danach Phase 2 (Aufwand mittel–hoch).
+- **18.12.2026:** Design geklärt (iPhone-Modus, Blau, „Gym“, Apple-Stil). Phase 2 gebaut: PWA (Manifest, Icons, Service Worker), Login, Tab-Leiste mit 4 Tabs (Platzhalter), lokal getestet (hell/dunkel, Offline-Cache, Eingabeprüfung). GitHub Pages per Actions: https://09dav1d.github.io/gym-app/
+- **Offen:** SQL-Übungen 1–4 (Nutzer, jederzeit). Login + „Zum Home-Bildschirm“ auf dem iPhone testen (Nutzer).
+- **Nächster Schritt:** Nach iPhone-Test → Phase 3 (Plan & Übungen), Aufwand mittel.
 
 ---
 
@@ -29,7 +31,7 @@
 - [x] Ordnerstruktur `app/`, `supabase/migrations/`, `widget/`
 - [x] Persönliche Angaben aus öffentlichen Dateien entfernt
 - [x] Erster Commit + öffentliches GitHub-Repo `09Dav1d/gym-app` angelegt + gepusht
-- [ ] GitHub Pages: wird in **Phase 2** eingerichtet, sobald es eine App gibt – per GitHub-Actions-Workflow, der nur `app/` veröffentlicht (Pages kann sonst nur Root oder `/docs` – und `docs/` ist unsere Doku)
+- [x] GitHub Pages: in Phase 2 eingerichtet (Actions-Workflow, nur `app/`)
 
 ## Phase 1 – Datenbank (SQL-Lernphase)
 **Aufwand:** hoch (Sicherheit/RLS) · **Tools:** supabase-Plugin, Supabase-Connector, Context7
@@ -48,10 +50,12 @@
 ## Phase 2 – Web-App-Grundgerüst
 **Aufwand:** mittel–hoch · **Tools:** frontend-design, Context7 (supabase-js, PWA), eingebauter Browser
 
-- [ ] PWA-Grundlage: `manifest.json`, App-Icon, Service Worker, Vollbild auf dem iPhone
-- [ ] Verbindung zu Supabase, Login (E-Mail + Passwort)
-- [ ] Navigation / Grundlayout (nach Design-Rückmeldung von dir)
-- [ ] Online stellen und auf deinem iPhone „Zum Home-Bildschirm“ testen
+- [x] PWA-Grundlage: `manifest.webmanifest`, App-Icons (`tools/make-icons.mjs`), Service Worker, Vollbild auf dem iPhone
+- [x] Verbindung zu Supabase, Login (E-Mail + Passwort, deutsche Fehlermeldungen)
+- [x] Navigation / Grundlayout: Tabs Training · Plan · Übersicht · Einstellungen (Abmelden) – 🟡 Tab-Aufteilung vom Nutzer noch zu bestätigen
+- [x] Lokal getestet (375×812, hell/dunkel, Cache, Eingabeprüfung) – Login selbst nur vom Nutzer testbar
+- [x] GitHub Pages per Actions-Workflow (`.github/workflows/pages.yml`, veröffentlicht nur `app/`)
+- [ ] Nutzer: auf dem iPhone öffnen, anmelden, „Zum Home-Bildschirm“, Offline-Start testen
 
 ## Phase 3 – Trainingsplan & Übungen (A1, A2)
 **Aufwand:** mittel · **Tools:** frontend-design, eingebauter Browser

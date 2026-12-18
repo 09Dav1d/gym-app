@@ -33,6 +33,28 @@
 | Widget | **Scriptable**-Skript (JavaScript) | ✅ | Einzige kostenlose Möglichkeit für eigene Homescreen-Widgets ohne Mac |
 | Erinnerungen | Scriptable `Notification.setWeeklyTrigger(...)` | 🟡 | Laut Doku: wiederkehrende lokale Mitteilung pro Wochentag/Uhrzeit – braucht keinen Server. Muss auf dem iPhone getestet werden |
 
+### App-Aufbau (Phase 2, 18.12.2026)
+
+```
+app/
+├─ index.html              Einstieg, iPhone-Meta-Tags
+├─ manifest.webmanifest    Name „Gym“, Icons, Vollbild
+├─ sw.js                   Service Worker (Offline-Cache, VERSION bei Änderungen erhöhen!)
+├─ css/app.css             Apple-Stil, hell/dunkel per prefers-color-scheme
+├─ icons/                  erzeugt von tools/make-icons.mjs
+└─ js/
+   ├─ app.js               Start, Login-Weiche, Hash-Router (#/plan …)
+   ├─ config.js            Supabase-URL + publishable Key (öffentlich, ok)
+   ├─ supabase.js          supabase-js 2.120.1 vom CDN jsDelivr (fest gepinnt)
+   ├─ ui.js                esc() gegen XSS, SVG-Icons
+   └─ views/               login.js, tabs.js
+```
+
+- **Kein Build-Tool**, Vanilla JS mit ES-Modulen ✅ (bewährt, Nutzer hat nicht widersprochen).
+- **Service Worker:** App-Dateien + supabase-js „stale-while-revalidate“ (sofort aus Cache, im Hintergrund aktualisieren → neue Version erst beim **nächsten** Öffnen sichtbar). Supabase-API-Anfragen werden **nicht** gecacht.
+- **Hosting:** https://09dav1d.github.io/gym-app/ – GitHub Actions veröffentlicht bei jedem Push auf `main` (nur Änderungen in `app/`).
+- **Lokal testen:** `.claude/launch.json` → `python -m http.server 5173 -d app`.
+
 ### Geprüfte Fakten (per Context7, 18.12.2026)
 
 - **Supabase Free-Plan pausiert** Projekte bei zu wenig Aktivität über 7 Tage. Laut Doku reichen meist „ein paar Anfragen pro Tag“. Das Widget fragt regelmäßig Daten ab → hält das Projekt aktiv. Pausierte Projekte lassen sich im Dashboard wieder starten.
