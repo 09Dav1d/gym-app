@@ -10,7 +10,8 @@
 - **18.12.2026:** Plan wird komplett in der App eingestellt (keine Vorgaben). Supabase-Projekt „Gym App“ angelegt (Frankfurt, Free, läuft).
 - **18.12.2026:** Übungsarten: Gewicht, Körpergewicht, Cardio. GitHub-Account vorhanden. Alle „vor Phase 0/1“-Fragen geklärt.
 - **18.12.2026:** Phase 0 lokal erledigt (Git, Ordner, .gitignore, README).
-- **Nächster Schritt:** Nach OK: erster Commit + öffentliches Repo `gym-app` + Push. Dann Phase 1 auf Aufwand **hoch**.
+- **18.12.2026:** Repo öffentlich auf GitHub: https://github.com/09Dav1d/gym-app. Neue Anforderung: geschlossener Nutzerkreis (Registrierung aus).
+- **Nächster Schritt:** F-Teilen klären (getrennte Daten für die zweite Person?) → Phase 1 (Datenbank) auf Aufwand **hoch**.
 
 ---
 
@@ -22,7 +23,7 @@
 - [x] Lokales Git-Repo (`main`), `.gitignore`, `README.md`; Commits mit noreply-Adresse
 - [x] Ordnerstruktur `app/`, `supabase/migrations/`, `widget/`
 - [x] Persönliche Angaben aus öffentlichen Dateien entfernt
-- [ ] Erster Commit + öffentliches GitHub-Repo anlegen + pushen (wartet auf OK des Nutzers)
+- [x] Erster Commit + öffentliches GitHub-Repo `09Dav1d/gym-app` angelegt + gepusht
 - [ ] GitHub Pages: wird in **Phase 2** eingerichtet, sobald es eine App gibt – per GitHub-Actions-Workflow, der nur `app/` veröffentlicht (Pages kann sonst nur Root oder `/docs` – und `docs/` ist unsere Doku)
 
 ## Phase 1 – Datenbank (SQL-Lernphase)
