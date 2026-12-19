@@ -382,7 +382,7 @@ export async function dismissHint(exerciseId, exceptWorkoutId) {
 // Einstellungen (Phase 5, 6 + 8)
 // ---------------------------------------------------------------------
 
-const DEFAULT_SETTINGS = { progress_confirmations: 1, view_mode: 'year', box_color: 'blue' };
+const DEFAULT_SETTINGS = { progress_confirmations: 1, view_mode: 'year', box_color: 'blue', partner_color: 'purple' };
 
 // Eigene Einstellungen (oder Standardwerte, solange es keine Zeile gibt).
 // Leere Felder (null) überschreiben die Standardwerte nicht – z. B. in einer
@@ -417,14 +417,33 @@ export function setProgressConfirmations(n) {
   return setSettings({ progress_confirmations: n });
 }
 
-// Zuletzt gewählte Ansicht in der Übersicht: 'month' oder 'year' (A9)
+// Zuletzt gewählte Ansicht in der Übersicht: 'month', 'year' oder 'shared' (A9, A10)
 export function setViewMode(mode) {
   return setSettings({ view_mode: mode });
 }
 
-// Farbe der Kästchen (A14), Name einer Apple-Farbe – siehe BOX_COLORS in ui.js
-export function setBoxColor(color) {
-  return setSettings({ box_color: color });
+// Farbe der Kästchen (A14), Name einer Apple-Farbe – siehe BOX_COLORS in ui.js.
+// Ist es die Farbe der anderen Person (A10), tauschen die beiden – sonst
+// wären in der gemeinsamen Übersicht beide gleich.
+export async function setBoxColor(color) {
+  const { box_color, partner_color } = await getSettings();
+  return setSettings(color === partner_color
+    ? { box_color: color, partner_color: box_color }
+    : { box_color: color });
+}
+
+// Farbe der anderen Person in der gemeinsamen Übersicht (A10), mit Tausch wie oben
+export async function setPartnerColor(color) {
+  const { box_color, partner_color } = await getSettings();
+  return setSettings(color === box_color
+    ? { partner_color: color, box_color: partner_color }
+    : { partner_color: color });
+}
+
+// Selbst gewählter Name der anderen Person (A10). Leer → null ("Partner")
+export function setPartnerName(name) {
+  const clean = name.trim().slice(0, 30);
+  return setSettings({ partner_name: clean || null });
 }
 
 // Uhrzeit der Gym-Erinnerung (A8, Phase 8): "17:30" oder null = aus.

@@ -29,8 +29,9 @@ export const COLUMNS = {
   workouts: ['id', 'date', 'plan_day_id', 'notes', 'created_at', 'changed_at'],
   workout_entries: ['id', 'workout_id', 'exercise_id', 'weight_kg', 'sets', 'reps',
                     'duration_min', 'distance_km', 'created_at', 'changed_at'],
-  // Nur die Einstellungen, die die App schon benutzt (Phase 5, 6 + 8)
-  settings: ['user_id', 'progress_confirmations', 'view_mode', 'box_color', 'reminder_time', 'changed_at'],
+  // Nur die Einstellungen, die die App schon benutzt (Phase 5, 6, 8 + A10)
+  settings: ['user_id', 'progress_confirmations', 'view_mode', 'box_color', 'reminder_time',
+             'partner_color', 'partner_name', 'changed_at'],
 };
 
 // Bei Konflikten (Zeile gibt es schon) erkennt Supabase die Zeile hieran

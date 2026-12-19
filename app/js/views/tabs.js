@@ -7,6 +7,8 @@ import { renderPlan } from './plan.js';
 import { renderTraining } from './training.js';
 import { renderOverview } from './overview.js';
 import { renderWidgetSetup } from './widget.js';
+import { renderShare } from './share.js';
+import * as sharing from '../sharing.js';
 import { status, forget } from '../sync.js';
 import * as db from '../data.js';
 
@@ -24,8 +26,10 @@ export function renderTabs(root, user) {
   const active = TABS.find((t) => t.id === id) ?? TABS[0];
   // Unterseite "Einstellungen → Widget" (Phase 7)
   const widgetPage = active.id === 'einstellungen' && rest[0] === 'widget';
-  const settingsPage = active.id === 'einstellungen' && !widgetPage;
-  const ownPage = OWN_PAGES.includes(active.id) || widgetPage;
+  // Unterseite "Einstellungen → Gemeinsame Übersicht" (A10)
+  const sharePage = active.id === 'einstellungen' && rest[0] === 'teilen';
+  const settingsPage = active.id === 'einstellungen' && !widgetPage && !sharePage;
+  const ownPage = OWN_PAGES.includes(active.id) || widgetPage || sharePage;
 
   root.innerHTML = `
     <main class="page" id="page">
@@ -51,12 +55,14 @@ export function renderTabs(root, user) {
   if (active.id === 'training') renderTraining(root.querySelector('#page'), rest);
   if (active.id === 'uebersicht') renderOverview(root.querySelector('#page'));
   if (widgetPage) renderWidgetSetup(root.querySelector('#page'));
+  if (sharePage) renderShare(root.querySelector('#page'));
 
   showSyncStatus(status);
   if (settingsPage) {
     setupProgressSetting(root);
     setupBoxColor(root);
     setupReminder(root);
+    showShareState(root);
   }
 
   const logout = root.querySelector('#logout');
@@ -134,6 +140,15 @@ function settingsContent(user) {
     </div>
     <p class="footnote left">Mitteilung an deinen Plan-Tagen zur gewählten Uhrzeit – nicht, wenn du an dem Tag schon trainiert hast. Kommt über das Widget (Scriptable), es muss also eingerichtet sein.</p>
 
+    <p class="section-title">Gemeinsame Übersicht</p>
+    <div class="group">
+      <a class="row row-link" href="#/einstellungen/teilen">
+        <span class="row-title">Gym-Tage teilen</span>
+        <span class="row-value" id="share-state"></span>${icon('chevron')}
+      </a>
+    </div>
+    <p class="footnote left">Eure Gym-Tage zusammen in einer Jahresansicht, in zwei Farben.</p>
+
     <p class="section-title">Widget</p>
     <div class="group">
       <a class="row row-link" href="#/einstellungen/widget"><span class="row-title">Widget einrichten</span>${icon('chevron')}</a>
@@ -151,7 +166,7 @@ function settingsContent(user) {
       <button class="row row-button destructive" id="logout" type="button">Abmelden</button>
     </div>
 
-    <p class="footnote">Gym · Version 0.7.0 (Phase 8)</p>`;
+    <p class="footnote">Gym · Version 0.8.0 (Gemeinsame Übersicht)</p>`;
 }
 
 // Umschalter "Zeit zu steigern zeigen": 1× oder 2× in Folge (Phase 5).
@@ -236,6 +251,19 @@ async function setupReminder(root) {
     if (input.value) saveTime(input.value);
     else show(await current());
   });
+}
+
+// Zeile "Gym-Tage teilen": rechts der Stand (Aus · Wartet · Aktiv).
+// Erst der gemerkte Stand (sofort, offline), dann der frische vom Server.
+async function showShareState(root) {
+  const el = root.querySelector('#share-state');
+  const { partner_name } = await db.getSettings();
+  const text = (s) => (!s ? 'Aus' : s.mutual ? (partner_name ? `Mit ${partner_name}` : 'Aktiv') : 'Wartet');
+  el.textContent = text(await sharing.cachedStatus());
+  if (navigator.onLine) {
+    const { status } = await sharing.refreshStatus();
+    if (el.isConnected) el.textContent = text(status);
+  }
 }
 
 // Kaputte Adressen (z. B. "%E0") sollen die App nicht abstürzen lassen

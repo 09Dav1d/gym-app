@@ -742,6 +742,7 @@ body:has(.sync-status:not([hidden])) .page {
   --box-red: #ff3b30;
   --box-orange: #d35f00;
   --box: var(--box-blue);
+  --partner: var(--box-purple);    /* Farbe der anderen Person (A10) */
   --box-ink: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
@@ -766,6 +767,16 @@ body:has(.sync-status:not([hidden])) .page {
 [data-box="pink"]   { --box: var(--box-pink); }
 [data-box="red"]    { --box: var(--box-red); }
 [data-box="orange"] { --box: var(--box-orange); }
+
+/* Farbe der anderen Person in der gemeinsamen Übersicht (A10) */
+[data-partner="blue"]   { --partner: var(--box-blue); }
+[data-partner="green"]  { --partner: var(--box-green); }
+[data-partner="teal"]   { --partner: var(--box-teal); }
+[data-partner="indigo"] { --partner: var(--box-indigo); }
+[data-partner="purple"] { --partner: var(--box-purple); }
+[data-partner="pink"]   { --partner: var(--box-pink); }
+[data-partner="red"]    { --partner: var(--box-red); }
+[data-partner="orange"] { --partner: var(--box-orange); }
 
 /* ---------- Karte mit dem Raster ---------- */
 
@@ -810,6 +821,17 @@ body:has(.sync-status:not([hidden])) .page {
 .mini-name { display: block; font-size: 13px; font-weight: 600; line-height: 18px; margin-bottom: 4px; }
 .mini-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
 .mini-grid .day.today { box-shadow: 0 0 0 1px var(--card), 0 0 0 2px var(--text-2); }
+
+/* Gemeinsame Übersicht (A10): du · andere Person · beide.
+   color-mix mischt die zwei Farben je zur Hälfte (Entscheidung: Mischfarbe). */
+.day.mine, .legend-dot.mine { background: var(--box); }
+.day.theirs, .legend-dot.theirs { background: var(--partner); }
+.day.both, .legend-dot.both { background: color-mix(in srgb, var(--box), var(--partner)); }
+div.mini { cursor: default; }
+div.mini:active { opacity: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.legend-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.legend-dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
 
 /* Monat: großer Kalender mit Tageszahlen */
 .month-grid {

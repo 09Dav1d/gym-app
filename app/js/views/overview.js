@@ -1,7 +1,10 @@
 // Übersicht (Phase 6): Gym-Tage als Kästchen + Kraftsteigerungs-Diagramm.
 //
 // Aufbau der Seite:
-//   1. Umschalter "Monat | Jahr" (A9) – die Wahl wird gespeichert
+//   1. Umschalter "Monat | Jahr" (A9) – die Wahl wird gespeichert.
+//      Haben du und eine andere Person euch gegenseitig freigegeben (A10),
+//      gibt es einen dritten Reiter "Gemeinsam": Jahresansicht mit zwei
+//      Farben, Tage mit euch beiden in der Mischfarbe.
 //   2. Karte mit dem Kästchenraster. Jedes Kästchen ist ein Tag; gefüllt =
 //      an diesem Tag gab es ein Training (Gym-Tag, Entscheidung 19.12.).
 //      Mit ‹ › blättert man zu früheren Monaten/Jahren.
@@ -17,6 +20,7 @@
 import { esc, icon } from '../ui.js';
 import { kg, emptyState } from './common.js';
 import * as db from '../data.js';
+import * as sharing from '../sharing.js';
 
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli',
                 'August', 'September', 'Oktober', 'November', 'Dezember'];
@@ -29,13 +33,17 @@ const state = {
   year: null,         // angezeigtes Jahr
   month: null,        // angezeigter Monat (0 = Januar) – nur in der Monatsansicht
   exerciseId: null,   // Übung im Diagramm
+  checkedAt: 0,       // wann zuletzt der Teilen-Stand vom Server geholt wurde
 };
 
 export async function renderOverview(page) {
-  const [settings, days, history] = await Promise.all([
+  const [settings, days, history, share, partnerDays] = await Promise.all([
     db.getSettings(), db.gymDays(), db.strengthHistory(),
+    sharing.cachedStatus(), sharing.cachedPartnerDays(),
   ]);
   document.documentElement.dataset.box = settings.box_color;
+  document.documentElement.dataset.partner = settings.partner_color;
+  const shared = Boolean(share?.mutual);
 
   const now = new Date();
   state.year ??= now.getFullYear();
@@ -43,7 +51,8 @@ export async function renderOverview(page) {
 
   // Blättern: zurück bis zum ersten Training, vor bis heute (nicht in die Zukunft)
   // (Trainings liegen nie in der Zukunft – das Datum lässt die App nicht zu.)
-  const first = [...days].sort()[0];
+  // In der gemeinsamen Ansicht zählt auch das erste Training der anderen Person.
+  const first = [...days, ...(shared ? partnerDays : [])].sort()[0];
   const limits = {
     minYear: first ? Number(first.slice(0, 4)) : now.getFullYear(),
     minMonth: first ? Number(first.slice(5, 7)) - 1 : now.getMonth(),
@@ -51,19 +60,22 @@ export async function renderOverview(page) {
     maxMonth: now.getMonth(),
   };
 
-  const mode = settings.view_mode;
+  // "Gemeinsam" gespeichert, aber das Teilen ist inzwischen beendet → Jahr
+  const mode = settings.view_mode === 'shared' && !shared ? 'year' : settings.view_mode;
+  const modes = [['month', 'Monat'], ['year', 'Jahr'], ...(shared ? [['shared', 'Gemeinsam']] : [])];
+  const partnerName = settings.partner_name || 'Partner';
   page.innerHTML = `
     <h1 class="large-title">Übersicht</h1>
 
     <div class="segmented" id="view-mode" role="radiogroup" aria-label="Ansicht">
-      <button type="button" role="radio" data-mode="month" aria-checked="${mode === 'month'}"
-              class="${mode === 'month' ? 'selected' : ''}">Monat</button>
-      <button type="button" role="radio" data-mode="year" aria-checked="${mode === 'year'}"
-              class="${mode === 'year' ? 'selected' : ''}">Jahr</button>
+      ${modes.map(([id, label]) => `
+        <button type="button" role="radio" data-mode="${id}" aria-checked="${mode === id}"
+                class="${mode === id ? 'selected' : ''}">${label}</button>`).join('')}
     </div>
 
     <section class="group heat" aria-label="Gym-Tage">
-      ${mode === 'year' ? yearView(days, limits) : monthView(days, limits)}
+      ${mode === 'shared' ? sharedView(days, partnerDays, partnerName, limits)
+        : mode === 'year' ? yearView(days, limits) : monthView(days, limits)}
     </section>
 
     <p class="section-title">Kraftsteigerung</p>
@@ -83,7 +95,7 @@ export async function renderOverview(page) {
     const nav = e.target.closest('[data-step]');
     const monthLink = e.target.closest('[data-month]');
     if (nav && !nav.disabled) {
-      step(mode, Number(nav.dataset.step));
+      step(mode === 'shared' ? 'year' : mode, Number(nav.dataset.step));
       renderOverview(page);
     } else if (monthLink) {
       // Monat in der Jahresansicht antippen → diesen Monat groß zeigen
@@ -93,6 +105,20 @@ export async function renderOverview(page) {
   });
 
   strengthSection(page.querySelector('#strength'), history);
+  refreshSharing(page);
+}
+
+// Teilen-Stand im Hintergrund vom Server holen (höchstens einmal pro Minute).
+// Hat sich etwas geändert (z. B. die andere Person hat gerade freigegeben
+// oder neu trainiert), die Seite neu zeichnen – sofern sie noch offen ist.
+async function refreshSharing(page) {
+  if (Date.now() - state.checkedAt < 60_000 || !navigator.onLine) return;
+  state.checkedAt = Date.now();
+  const { status, changed } = await sharing.refreshStatus();
+  const days = status?.mutual ? await sharing.refreshPartnerDays() : { changed: false };
+  if ((changed || days.changed) && page.isConnected && location.hash.startsWith('#/uebersicht')) {
+    renderOverview(page);
+  }
 }
 
 // Einen Monat bzw. ein Jahr vor oder zurück
@@ -171,6 +197,55 @@ function yearView(days, limits) {
 
   return header(String(y), total, y > limits.minYear, y < limits.maxYear, 'year')
     + `<div class="year-grid">${months}</div>`;
+}
+
+// Gemeinsame Ansicht (A10): Jahr wie oben, aber jedes Kästchen hat eine
+// von drei Farben – nur du (deine Farbe), nur die andere Person (ihre
+// Farbe) oder ihr beide (Mischfarbe, siehe .day.both in app.css).
+// Monate sind hier nicht antippbar (gemeinsam gibt es nur das Jahr).
+function sharedView(mine, theirs, partnerName, limits) {
+  const y = state.year;
+  const today = todayIso();
+  const count = { me: 0, partner: 0, both: 0 };
+  const months = MONTHS.map((name, m) => {
+    let cells = '<span></span>'.repeat(firstWeekday(y, m));
+    for (let d = 1; d <= daysInMonth(y, m); d++) {
+      const date = iso(y, m, d);
+      const me = mine.has(date);
+      const partner = theirs.has(date);
+      if (me) count.me++;
+      if (partner) count.partner++;
+      if (me && partner) count.both++;
+      const who = me && partner ? 'both' : me ? 'mine' : partner ? 'theirs' : '';
+      const cls = cellClass(date, false, today) + (who ? ` ${who}` : '');
+      cells += `<span class="${cls}"></span>`;
+    }
+    return `
+      <div class="mini">
+        <span class="mini-name">${MONTHS_SHORT[m]}</span>
+        <span class="mini-grid" aria-hidden="true">${cells}</span>
+      </div>`;
+  }).join('');
+
+  // Legende: zugleich die Zählung ("Du 22 · Anna 18 · Beide 9")
+  const legend = [['mine', 'Du', count.me], ['theirs', partnerName, count.partner], ['both', 'Beide', count.both]]
+    .map(([cls, label, n]) => `<span class="legend-item"><span class="legend-dot ${cls}"></span>${esc(label)} ${n}</span>`)
+    .join('');
+
+  return `
+    <div class="heat-head">
+      <div>
+        <h2 class="heat-title">${y}</h2>
+        <p class="heat-count legend">${legend}</p>
+      </div>
+      <div class="heat-nav">
+        <button type="button" class="icon-button" data-step="-1" ${y > limits.minYear ? '' : 'disabled'}
+                aria-label="Vorheriges Jahr">${icon('back')}</button>
+        <button type="button" class="icon-button" data-step="1" ${y < limits.maxYear ? '' : 'disabled'}
+                aria-label="Nächstes Jahr">${icon('chevron')}</button>
+      </div>
+    </div>
+    <div class="year-grid">${months}</div>`;
 }
 
 // Monatsansicht: großer Kalender mit Tageszahlen

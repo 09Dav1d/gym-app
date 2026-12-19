@@ -57,7 +57,9 @@
 - **19.12.2026:** F-Erinnerung geklärt (Uhrzeit in den Einstellungen, nur Plan-Tage, keine Steigerungs-Hinweise als Mitteilung, Text „Zeit fürs Gym! 💪 / Heute ist Push dran.“, mit Ton, entfällt nach Training). **Phase 8 gebaut (v0.7.0, `gym-v15`):** Migration 9 (`widget_reminders`) eingespielt – Test mit falschem Code → `null`, Daten-Form geprüft (lesend; Test mit echtem Code wurde nicht gemacht, weil er den Widget-Code des Nutzers ersetzt hätte), Advisors: nur beabsichtigte neue Warnungen. App: Einstellungen → Erinnerung (Schalter + Uhrzeit, `settings.reminder_time` im Abgleich). Widget-Skript plant bei jedem Neuladen Mitteilungen für 14 Tage, Menü in Scriptable zeigt die nächste Erinnerung + „Test-Mitteilung“. In der Widget-Vorschau getestet (Mitteilungs-Nachbau): Plan-Tage, „Pull oder Beine“, Jahreswechsel, schon trainiert → entfällt, Uhrzeit vorbei, aus, ungültiger Code; 8 Widget-Läufe → nur 6× geplant (Unverändertes bleibt).
 - **19.12.2026:** App-Einstellung im Browser mit dem Konto des Nutzers getestet (375×812): Schalter an → Uhrzeit-Zeile mit 17:00, Uhrzeit 18:30 → in Supabase `18:30:00` ✅, bleibt nach Neuladen ✅, ausschalten → Zeile weg, `null` in Supabase ✅. Ausgangszustand (aus) wiederhergestellt. v0.7.0 gepusht.
 - **Offen (Nutzer):** In der App Einstellungen → Widget → „Skript kopieren“ → in Scriptable alles ersetzen; Skript einmal antippen (Mitteilungen erlauben); „Test-Mitteilung“ ausprobieren; in der App Erinnerung einschalten + Uhrzeit wählen; an echten Plan-Tagen prüfen (kommt sie? entfällt sie nach einem Training?).
-- **Nächster Schritt:** Phase 8 auf dem iPhone prüfen, dann Phase 9. Gemeinsame Ansicht (A10) kommt, sobald die zweite Person ein Konto hat.
+- **19.12.2026:** Zweites Konto angelegt (Nutzer) – beide Konten sind die **endgültigen**. Entwürfe „beide waren da“ gezeigt → **Mischfarbe**. Geklärt: jede Person wählt beide Farben, Reiter erscheint bei gegenseitiger Freigabe, Name selbst eintragen. **Gemeinsame Übersicht gebaut (v0.8.0, `gym-v16`):** Migration 10 (`partner_color`, `partner_name`, `view_mode` + `shared`) eingespielt, Advisors ohne neue Hinweise. Neu `js/sharing.js`, `js/views/share.js`; Übersicht mit drittem Reiter „Gemeinsam“ (Jahr, drei Farben, Legende mit Zählung). Getestet (375×812, hell/dunkel): Eingabeprüfung (ungültig, unbekannt, eigene E-Mail → nichts gespeichert), Ansicht mit lokal vorgetäuschtem Partner, Rückfall ohne Freigabe, dann **echt mit beiden Konten** (zweiter Tab unter `127.0.0.1`): gegenseitig geteilt ✅, Konto 1 „Du 22 · Anna 1 · Beide 1“, Konto 2 „Du 1 · David 22 · Beide 1“ mit eigenen Farben ✅. Ansicht von Konto 1 wieder auf „Monat“.
+- **Offen:** F-Gemeinsam-Widget (soll das Widget die gemeinsame Ansicht auch zeigen?). Phase 8 auf dem iPhone prüfen.
+- **Nächster Schritt:** F-Gemeinsam-Widget klären, Phase 8 auf dem iPhone prüfen, dann Phase 9.
 
 ---
 
@@ -146,8 +148,9 @@
 - [x] Im Browser getestet (375×812, hell/dunkel) – 19.12.
 - [ ] Nutzer: auf dem iPhone testen
 - [ ] 🧠 Übung 6: Gym-Tage pro Monat (`COUNT(DISTINCT …)`)
-- [ ] **Später** (wenn die zweite Person ein Konto hat): Einstellung „Gym-Tage teilen“ + Schalter „gemeinsame Ansicht“ (zwei Farben, Farbe der anderen Person)
-- [ ] **Später:** Entwürfe für „beide waren da“ zeigen: Mischfarbe vs. geteiltes Kästchen (F-Beide-Tage) → Nutzer wählt
+- [x] A10: Einstellungen → Gemeinsame Übersicht (E-Mail + Name, Status, beide Farben, Teilen beenden) + Reiter „Gemeinsam“ (Jahr) – Migration 10, mit beiden echten Konten getestet (19.12.)
+- [x] Entwürfe für „beide waren da“ gezeigt → Mischfarbe (19.12.)
+- [ ] Nutzer: gemeinsame Übersicht auf dem iPhone testen
 
 ## Phase 7 – Widget (A7)
 **Aufwand:** hoch (sicherer Zugang) · **Tools:** Context7 (Scriptable), supabase-Plugin
@@ -157,7 +160,7 @@
 - [x] Scriptable-Skript `widget/gym-widget.js`: klein = Monat, mittel = letzte 6 Monate (seit v0.6.1), groß = Jahr, Sperrbildschirm rechteckig; offline letzter Stand; Vorschau `tools/widget-preview.html`
 - [x] App: Einstellungen → Widget (Anleitung, Skript kopieren, Code erstellen/kopieren/löschen) – im Browser getestet
 - [x] Nutzer: auf dem iPhone eingerichtet und geprüft – alles passt (19.12.)
-- [ ] **Später** (A10): bei gegenseitiger Freigabe auch Tage der anderen Person (zwei Farben)
+- [ ] **Offen (F-Gemeinsam-Widget):** bei gegenseitiger Freigabe auch Tage der anderen Person (zwei Farben)?
 
 ## Phase 8 – Erinnerungen (A8)
 **Aufwand:** mittel · **Tools:** Context7 (Scriptable)
