@@ -227,7 +227,7 @@ function sharedView(mine, theirs, partnerName, limits) {
       </div>`;
   }).join('');
 
-  // Legende: zugleich die Zählung ("Du 22 · Anna 18 · Beide 9")
+  // Legende: zugleich die Zählung ("Du 22 · Name 18 · Beide 9")
   const legend = [['mine', 'Du', count.me], ['theirs', partnerName, count.partner], ['both', 'Beide', count.both]]
     .map(([cls, label, n]) => `<span class="legend-item"><span class="legend-dot ${cls}"></span>${esc(label)} ${n}</span>`)
     .join('');
