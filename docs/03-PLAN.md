@@ -58,8 +58,9 @@
 - **19.12.2026:** App-Einstellung im Browser mit dem Konto des Nutzers getestet (375×812): Schalter an → Uhrzeit-Zeile mit 17:00, Uhrzeit 18:30 → in Supabase `18:30:00` ✅, bleibt nach Neuladen ✅, ausschalten → Zeile weg, `null` in Supabase ✅. Ausgangszustand (aus) wiederhergestellt. v0.7.0 gepusht.
 - **Offen (Nutzer):** In der App Einstellungen → Widget → „Skript kopieren“ → in Scriptable alles ersetzen; Skript einmal antippen (Mitteilungen erlauben); „Test-Mitteilung“ ausprobieren; in der App Erinnerung einschalten + Uhrzeit wählen; an echten Plan-Tagen prüfen (kommt sie? entfällt sie nach einem Training?).
 - **19.12.2026:** Zweites Konto angelegt (Nutzer) – beide Konten sind die **endgültigen**. Entwürfe „beide waren da“ gezeigt → **Mischfarbe**. Geklärt: jede Person wählt beide Farben, Reiter erscheint bei gegenseitiger Freigabe, Name selbst eintragen. **Gemeinsame Übersicht gebaut (v0.8.0, `gym-v16`; Kommentar-Fix `gym-v17`):** Migration 10 (`partner_color`, `partner_name`, `view_mode` + `shared`) eingespielt, Advisors ohne neue Hinweise. Neu `js/sharing.js`, `js/views/share.js`; Übersicht mit drittem Reiter „Gemeinsam“ (Jahr, drei Farben, Legende mit Zählung). Getestet (375×812, hell/dunkel): Eingabeprüfung (ungültig, unbekannt, eigene E-Mail → nichts gespeichert), Ansicht mit lokal vorgetäuschtem Partner, Rückfall ohne Freigabe, dann **echt mit beiden Konten** (zweiter Tab unter `127.0.0.1`): gegenseitig geteilt ✅, Konto 1 „Du 22 · [Name] 1 · Beide 1“, Konto 2 „Du 1 · [Name] 22 · Beide 1“ mit eigenen Farben ✅. Ansicht von Konto 1 wieder auf „Monat“.
-- **Offen:** F-Gemeinsam-Widget (soll das Widget die gemeinsame Ansicht auch zeigen?). Phase 8 auf dem iPhone prüfen.
-- **Nächster Schritt:** F-Gemeinsam-Widget klären, Phase 8 auf dem iPhone prüfen, dann Phase 9.
+- **19.12.2026:** F-Gemeinsam-Widget geklärt: gemeinsame Übersicht **nur in der App**, Widget bleibt wie es ist.
+- **Offen (Nutzer):** gemeinsame Übersicht und Phase 8 (Erinnerung) auf dem iPhone prüfen.
+- **Nächster Schritt:** Phase 9 (Sicherheits-Review, Feinschliff) – Aufwand **hoch**.
 
 ---
 
@@ -160,7 +161,7 @@
 - [x] Scriptable-Skript `widget/gym-widget.js`: klein = Monat, mittel = letzte 6 Monate (seit v0.6.1), groß = Jahr, Sperrbildschirm rechteckig; offline letzter Stand; Vorschau `tools/widget-preview.html`
 - [x] App: Einstellungen → Widget (Anleitung, Skript kopieren, Code erstellen/kopieren/löschen) – im Browser getestet
 - [x] Nutzer: auf dem iPhone eingerichtet und geprüft – alles passt (19.12.)
-- [ ] **Offen (F-Gemeinsam-Widget):** bei gegenseitiger Freigabe auch Tage der anderen Person (zwei Farben)?
+- [x] ~~A10 im Widget~~ – entschieden: gemeinsame Übersicht nur in der App (19.12.)
 
 ## Phase 8 – Erinnerungen (A8)
 **Aufwand:** mittel · **Tools:** Context7 (Scriptable)

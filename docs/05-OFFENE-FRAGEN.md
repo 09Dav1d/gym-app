@@ -14,11 +14,11 @@
 | F-Login | Login mit E-Mail + Passwort ok? | ja (siehe Architektur) | ✅ **E-Mail + Passwort** – 18.12. |
 | F-Accounts | Hast du einen GitHub-Account? Hast du schon Supabase-Projekte (Free-Plan erlaubt 2 aktive)? | | 🟡 Supabase: **eigenes Projekt „Gym App“ anlegen** (Claude) – 18.12. ✅ GitHub-Account **vorhanden** – 18.12. |
 | F-Teilen | Hat die zweite Person **eigene, getrennte Daten** (eigener Plan, eigene Gewichte, eigenes Widget)? Oder sollt ihr etwas gemeinsam sehen (z. B. gemeinsame Jahresansicht)? | getrennt (jede Person nur eigene Daten) | ✅ **Komplett getrennt** – 18.12. Ausnahme: optionaler gemeinsamer Häufigkeits-Überblick (A10, F-Gemeinsam) |
-| F-Gemeinsam | Gemeinsamer Überblick (A10): Was wird geteilt? Wer muss zustimmen? Wo verfügbar? | | ✅ **Nur Gym-Tage**; **beide** müssen einschalten (jederzeit abschaltbar); **in der App und im Widget**; Monat/Jahr ebenfalls in App **und** Widget – 18.12. |
+| F-Gemeinsam | Gemeinsamer Überblick (A10): Was wird geteilt? Wer muss zustimmen? Wo verfügbar? | | ✅ **Nur Gym-Tage**; **beide** müssen einschalten (jederzeit abschaltbar); **in der App und im Widget** (**19.12. geändert: nur App**); Monat/Jahr ebenfalls in App **und** Widget – 18.12. |
 | F-Partnerwahl | Wie wählt man in der App die Person aus, mit der man Tage teilt? | E-Mail-Adresse der Person eingeben (keine Liste aller Konten sichtbar) | ✅ **Per E-Mail-Adresse** – 18.12. |
 | F-Beide-Tage | Wie sieht ein Tag aus, an dem **beide** trainiert haben? | Nutzer will **Entwürfe sehen**: (a) dritte Mischfarbe, (b) Kästchen diagonal geteilt → beide bauen und vergleichen | ✅ Entwürfe gezeigt → **(a) Mischfarbe** – 19.12. |
 | F-Gemeinsam-Details | Wer wählt die zwei Farben? Wann erscheint der Reiter „Gemeinsam“? Wie heißt die andere Person in der Legende? | | ✅ **Jede Person wählt beide Farben** in ihren Einstellungen (eigene = Kästchen-Farbe). Reiter erscheint, **sobald beide geteilt haben** (Teilen beenden → bei beiden weg). **Name selbst eintragen** (nur in den eigenen Einstellungen) – 19.12. |
-| F-Gemeinsam-Widget | Soll auch das **Widget** die gemeinsame Ansicht zeigen (laut F-Gemeinsam: App **und** Widget)? Wenn ja: in welcher Größe / welche Ansicht? | | |
+| F-Gemeinsam-Widget | Soll auch das **Widget** die gemeinsame Ansicht zeigen (laut F-Gemeinsam: App **und** Widget)? Wenn ja: in welcher Größe / welche Ansicht? | | ✅ **Nein, nur in der App** – das Widget zeigt weiter nur die eigenen Gym-Tage – 19.12. |
 
 ## Vor Phase 2 klären
 

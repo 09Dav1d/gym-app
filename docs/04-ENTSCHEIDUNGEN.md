@@ -22,7 +22,7 @@
 | 18.12.2026 | **Geschlossener Nutzerkreis:** nur der Nutzer + ggf. eine weitere vertraute Person. Selbst-Registrierung aus, Konten nur manuell im Dashboard | Wunsch des Nutzers: App ist privat, nicht für die Öffentlichkeit |
 | 18.12.2026 | Daten der Personen **komplett getrennt** | Wunsch des Nutzers |
 | 18.12.2026 | **Monats- oder Jahresansicht** wählbar – in App **und** Widget | Neue Idee des Nutzers (A9) |
-| 18.12.2026 | **Gemeinsamer Häufigkeits-Überblick** (zwei Farben), optional: nur Gym-Tage geteilt, beide müssen zustimmen, in App **und** Widget | Neue Idee des Nutzers (A10); Datenschutz: keine Gewichte/Übungen teilen |
+| 18.12.2026 | **Gemeinsamer Häufigkeits-Überblick** (zwei Farben), optional: nur Gym-Tage geteilt, beide müssen zustimmen, in App **und** Widget (**19.12. geändert: nur App**) | Neue Idee des Nutzers (A10); Datenschutz: keine Gewichte/Übungen teilen |
 | 18.12.2026 | Partner für den gemeinsamen Überblick wird **per E-Mail-Adresse** ausgewählt (keine Kontenliste sichtbar) | Wunsch des Nutzers; Datenschutz |
 | 18.12.2026 | IDs als **UUID**, `user_id` per `auth.uid()`, 1 Eintrag pro Übung, Wochentage als Liste (ISO 1–7) | Offline-fähig, einfach für die App |
 | 18.12.2026 | Tage-Teilen über **SECURITY-DEFINER-Funktionen**; Advisor-Warnung bewusst akzeptiert | Nur so lassen sich Datumswerte teilen, ohne fremde Trainings-Zeilen sichtbar zu machen |
@@ -80,4 +80,5 @@
 | 19.12.2026 | Erinnerungen plant das **Widget-Skript** bei jedem Neuladen einzeln mit festem Datum für die **nächsten 14 Tage** (statt `setWeeklyTrigger`); Daten über neue Funktion `widget_reminders` (Migration 9, gleicher Widget-Code). Beim Einschalten steht **17:00** vorausgewählt | Claude: Wochen-Wiederholung kann einzelne Tage nicht auslassen; 14 Tage Vorrat, falls das Widget länger nicht lädt |
 | 19.12.2026 | **Gemeinsame Übersicht (A10) gebaut:** dritter Reiter **„Gemeinsam“** in der Übersicht (nur **Jahresansicht**), nur sichtbar bei **gegenseitiger Freigabe**; sonst ausgeblendet (gespeicherte Ansicht fällt auf „Jahr“ zurück). Tage mit beiden = **Mischfarbe** (`color-mix`, je zur Hälfte). **Jede Person wählt beide Farben** (eigene = Kästchen-Farbe A14, `partner_color` neu, Standard Lila; gleiche Farbe → die zwei tauschen). **Name der anderen Person selbst eingetragen** (`partner_name`, leer = „Partner“). Legende = Zählung „Du · Name · Beide“ | Nutzer (F-Beide-Tage, F-Gemeinsam-Details); Tausch + Legende als Zählung: Claude |
 | 19.12.2026 | Die zwei Konten (Nutzer + zweite Person) sind die **endgültigen Konten** | Nutzer |
+| 19.12.2026 | Gemeinsame Übersicht **nur in der App**, nicht im Widget (ändert F-Gemeinsam vom 18.12.: „App und Widget“) | Nutzer (F-Gemeinsam-Widget) |
 | 19.12.2026 | **Gemeinsame Ansicht** (A10: Teilen, zwei Farben, Entwürfe „beide waren da“) wird **später** gebaut, wenn die zweite Person ein Konto bekommt | Nutzer; dann echt testbar |
