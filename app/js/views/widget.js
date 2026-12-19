@@ -29,7 +29,7 @@ export async function renderWidgetSetup(page) {
   freshCode = null;
   page.innerHTML = `
     ${navbar({ back: '#/einstellungen', backLabel: 'Einstellungen', title: 'Widget' })}
-    <p class="footnote left intro">Deine Gym-Tage auf dem Home- oder Sperrbildschirm. Die Größe bestimmt die Ansicht: klein und Sperrbildschirm zeigen den Monat, mittel und groß das Jahr.</p>
+    <p class="footnote left intro">Deine Gym-Tage auf dem Home- oder Sperrbildschirm. Die Größe bestimmt die Ansicht: klein und Sperrbildschirm zeigen den Monat, mittel die letzten 6 Monate, groß das ganze Jahr.</p>
 
     <p class="section-title">1. Scriptable laden</p>
     <div class="group">

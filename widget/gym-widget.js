@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------
 // Zeigt deine Gym-Tage als Kästchen – wie die Übersicht in der App.
 //   Klein           → aktueller Monat
-//   Mittel          → ganzes Jahr als langes Raster (Spalten = Wochen)
+//   Mittel          → letzte 6 Monate als Raster (Spalten = Wochen)
 //   Groß            → ganzes Jahr als 12 kleine Monatskalender
 //   Sperrbildschirm → aktueller Monat (rechteckig)
 //
@@ -83,7 +83,7 @@ async function appMenu() {
     menu.title = 'Gym-Widget';
     menu.message = 'Code ist gespeichert. Füge das Widget auf dem Home- oder Sperrbildschirm hinzu (Script: Gym).';
     menu.addAction('Vorschau: Klein (Monat)');
-    menu.addAction('Vorschau: Mittel (Jahr)');
+    menu.addAction('Vorschau: Mittel (6 Monate)');
     menu.addAction('Vorschau: Groß (Jahr)');
     menu.addAction('Vorschau: Sperrbildschirm');
     menu.addAction('Neuen Code eingeben');
@@ -174,16 +174,19 @@ function deleteCache() {
   if (fm.fileExists(cachePath())) fm.remove(cachePath());
 }
 
+// Lädt dieses UND das vorige Jahr: Das mittlere Widget zeigt die letzten
+// 6 Monate, die von Januar bis Mai ins Vorjahr reichen.
 // Ergebnis: { state: 'ok' | 'offline' | 'nocode' | 'invalid' | 'error', color, days: Set }
 async function loadData(year) {
   if (!Keychain.contains(KEYCHAIN_KEY)) return { state: 'nocode' };
   const code = Keychain.get(KEYCHAIN_KEY);
   const fm = FileManager.local();
   try {
-    const data = await fetchData(code, year);
-    if (!data) return { state: 'invalid' };
-    fm.writeString(cachePath(), JSON.stringify({ year, ...data }));
-    return { state: 'ok', color: data.color, days: new Set(data.days) };
+    const [data, before] = await Promise.all([fetchData(code, year), fetchData(code, year - 1)]);
+    if (!data || !before) return { state: 'invalid' };
+    const days = [...before.days, ...data.days];
+    fm.writeString(cachePath(), JSON.stringify({ year, color: data.color, days }));
+    return { state: 'ok', color: data.color, days: new Set(days) };
   } catch {
     // Kein Empfang: letzten Stand zeigen (wenn er zum Jahr passt)
     if (fm.fileExists(cachePath())) {
@@ -278,12 +281,17 @@ function smallView(w, ctx) {
   addImage(w, monthImage(ctx, y, m, 12.5, 2.6, 3.5));   // 6 Zeilen à 15 pt passen unter die Kopfzeile
 }
 
+// Mittel: die letzten 6 Monate (dieser + 5 davor), Spalten = Wochen.
+// Ganzes Jahr wäre zu klein (53 Spalten → Kästchen nur ~5 pt, iPhone-Test
+// 19.12.); mit ~27 Spalten werden sie etwa doppelt so groß.
 function mediumView(w, ctx) {
-  const y = ctx.now.getFullYear();
+  const start = new Date(ctx.now.getFullYear(), ctx.now.getMonth() - 5, 1);
+  const end = new Date(ctx.now.getFullYear(), ctx.now.getMonth() + 1, 0);   // letzter Tag dieses Monats
   w.setPadding(14, 16, 14, 16);
-  addHeader(w, String(y), yearCount(ctx, y), ctx.offline);
+  addHeader(w, `${MONTHS_SHORT[start.getMonth()]} – ${MONTHS_SHORT[end.getMonth()]}`,
+            rangeCount(ctx, start, end), ctx.offline);
   w.addSpacer();
-  addImage(w, weeksImage(ctx, y));
+  addImage(w, weeksImage(ctx, start, end));
   w.addSpacer();
 }
 
@@ -346,6 +354,14 @@ function yearCount(ctx, y) {
   return [...ctx.days].filter((s) => s.startsWith(`${y}-`)).length;
 }
 
+const isoOf = (d) => iso(d.getFullYear(), d.getMonth(), d.getDate());
+
+function rangeCount(ctx, start, end) {
+  const from = isoOf(start);
+  const to = isoOf(end);
+  return [...ctx.days].filter((s) => s >= from && s <= to).length;
+}
+
 
 // ---------------------------------------------------------------------
 // Zeichnen (DrawContext = Zeichenfläche, ergibt ein Bild)
@@ -392,29 +408,28 @@ function monthImage(ctx, y, m, size, gap, radius) {
   return dc.getImage();
 }
 
-// Jahr als langes Raster: Spalten = Wochen, Zeilen = Mo–So (Mittel)
-function weeksImage(ctx, y) {
-  const size = 4.8;
-  const gap = 1.1;
+// Zeitraum als Raster: Spalten = Wochen, Zeilen = Mo–So (Mittel).
+// Über der Spalte, in der ein Monat beginnt, steht sein Name.
+function weeksImage(ctx, start, end) {
+  const size = 10;
+  const gap = 2.2;
   const step = size + gap;
-  const labelH = 12;
-  // Erste Spalte = Woche mit dem 1. Januar (beginnt am Montag davor)
-  const start = new Date(y, 0, 1 - firstWeekday(y, 0));
-  const end = new Date(y, 11, 31);
-  const weeks = Math.ceil(((end - start) / 864e5 + 1) / 7);
+  const labelH = 14;
+  // Erste Spalte = Woche mit dem Start-Tag (beginnt am Montag davor)
+  const lead = (start.getDay() + 6) % 7;
+  const first = new Date(start.getFullYear(), start.getMonth(), start.getDate() - lead);
+  const total = Math.round((end - first) / 864e5) + 1;
+  const weeks = Math.ceil(total / 7);
   const dc = canvas(weeks * step - gap, labelH + 7 * step - gap);
 
-  dc.setFont(Font.systemFont(8));
+  dc.setFont(Font.systemFont(10));
   dc.setTextColor(new Color('#8e8e93'));
-  for (let i = 0; ; i++) {
-    const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
-    if (day > end) break;
-    if (day.getFullYear() !== y) continue;
+  for (let i = 0; i < total; i++) {
+    const day = new Date(first.getFullYear(), first.getMonth(), first.getDate() + i);
+    if (day < start) continue;                 // Tage vor dem Zeitraum leer lassen
     const col = Math.floor(i / 7);
-    const row = i % 7;
-    // Monatsname über der Spalte, in der der Monat beginnt
     if (day.getDate() === 1) dc.drawText(MONTHS_SHORT[day.getMonth()], new Point(col * step, 0));
-    cell(dc, ctx, col * step, labelH + row * step, size, 1.2, iso(y, day.getMonth(), day.getDate()));
+    cell(dc, ctx, col * step, labelH + (i % 7) * step, size, 2.5, isoOf(day));
   }
   return dc.getImage();
 }

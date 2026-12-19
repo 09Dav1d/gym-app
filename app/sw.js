@@ -7,7 +7,7 @@
 // WICHTIG: Bei jeder Änderung an App-Dateien VERSION erhöhen, damit
 // iPhones die neue Version laden.
 
-const VERSION = 'gym-v13';
+const VERSION = 'gym-v14';
 
 // Die "App-Hülle": alles, was zum Starten nötig ist
 const APP_SHELL = [

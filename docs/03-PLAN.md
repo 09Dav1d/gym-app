@@ -52,7 +52,8 @@
 - **Offen (Nutzer):** v0.5.0 auf dem iPhone ansehen (Übersicht, Diagramm mit dem Finger, Farbwahl). SQL-Übungen 1–6.
 - **19.12.2026:** Nutzer: v0.5.0 läuft auf dem iPhone ✅.
 - **19.12.2026:** F-Widget geklärt (alle Größen, Ansicht nach Größe, Sperrbildschirm rechteckig, Antippen ohne Aktion). **Phase 7 gebaut (v0.6.0, `gym-v13`):** Migration 8 (Widget-Code, nur Hash gespeichert; `widget_data` liefert nur Gym-Tage + Farbe) eingespielt, 15 Sicherheitstests (zurückgerollt) + HTTP-Test mit publishable Key bestanden, Advisors: nur beabsichtigte neue Warnungen. Neu `widget/gym-widget.js` (Scriptable) und `tools/widget-preview.html` (Vorschau aller Größen hell/dunkel im Browser). App: Einstellungen → „Widget einrichten“ (`js/views/widget.js`). Im Browser getestet: Code erstellen → Widget-Abfrage liefert 22 Tage → Code löschen → `null`; kein Code mehr in der DB.
-- **Offen (Nutzer):** Nach dem Push: Widget auf dem iPhone einrichten (Einstellungen → Widget einrichten) und Rückmeldung geben – besonders Größe/Lesbarkeit der Kästchen und der Sperrbildschirm.
+- **19.12.2026:** v0.6.0 online. Nutzer hat das Widget eingerichtet (mittel läuft, 22 Gym-Tage ✅), aber **Kästchen im mittleren Widget zu klein** (Jahr = 53 Spalten, ~5 pt). → **v0.6.1 (`gym-v14`):** mittel zeigt die **letzten 6 Monate** (Kästchen 10 pt), Widget lädt dafür auch das Vorjahr. In der Vorschau geprüft.
+- **Offen (Nutzer):** Nach dem Push: Skript in Scriptable durch die neue Version ersetzen (Einstellungen → Widget → Skript kopieren → in Scriptable alles ersetzen); dann prüfen (Einstellungen → Widget einrichten) und Rückmeldung geben – besonders Größe/Lesbarkeit der Kästchen und der Sperrbildschirm.
 - **Nächster Schritt:** Phase 8 (Erinnerungen) – vorher F-Erinnerung klären. Aufwand **mittel**. Gemeinsame Ansicht (A10) kommt, sobald die zweite Person ein Konto hat.
 
 ---
@@ -150,7 +151,7 @@
 
 - [x] Widget-Fragen geklärt (F-Widget) – 19.12.
 - [x] Migration 8: Widget-Code (`private.widget_tokens`, nur Hash) + `widget_data(code, jahr)` (nur Gym-Tage + Farbe); 15 Sicherheitstests + HTTP-Test bestanden, Advisors geprüft
-- [x] Scriptable-Skript `widget/gym-widget.js`: klein = Monat, mittel/groß = Jahr, Sperrbildschirm rechteckig; offline letzter Stand; Vorschau `tools/widget-preview.html`
+- [x] Scriptable-Skript `widget/gym-widget.js`: klein = Monat, mittel = letzte 6 Monate (seit v0.6.1), groß = Jahr, Sperrbildschirm rechteckig; offline letzter Stand; Vorschau `tools/widget-preview.html`
 - [x] App: Einstellungen → Widget (Anleitung, Skript kopieren, Code erstellen/kopieren/löschen) – im Browser getestet
 - [ ] Nutzer: Einrichtung auf dem iPhone (Scriptable, Skript, Code, Widgets) und prüfen, ob alles stimmt
 - [ ] **Später** (A10): bei gegenseitiger Freigabe auch Tage der anderen Person (zwei Farben)
