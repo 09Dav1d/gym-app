@@ -379,21 +379,24 @@ export async function dismissHint(exerciseId, exceptWorkoutId) {
 
 
 // ---------------------------------------------------------------------
-// Einstellungen (Phase 5)
+// Einstellungen (Phase 5 + 6)
 // ---------------------------------------------------------------------
 
-const DEFAULT_SETTINGS = { progress_confirmations: 1 };
+const DEFAULT_SETTINGS = { progress_confirmations: 1, view_mode: 'year', box_color: 'blue' };
 
-// Eigene Einstellungen (oder Standardwerte, solange es keine Zeile gibt)
+// Eigene Einstellungen (oder Standardwerte, solange es keine Zeile gibt).
+// Leere Felder (null) überschreiben die Standardwerte nicht – z. B. in einer
+// Zeile, die noch von einer älteren App-Version auf dem iPhone liegt.
 export async function getSettings() {
   const [row] = await all('settings');
-  return { ...DEFAULT_SETTINGS, ...row };
+  const filled = Object.fromEntries(Object.entries(row ?? {}).filter(([, v]) => v != null));
+  return { ...DEFAULT_SETTINGS, ...filled };
 }
 
-// "Zeit zu steigern" nach 1× oder 2× in Folge
-export async function setProgressConfirmations(n) {
+// Eine oder mehrere Einstellungen ändern, z. B. { box_color: 'green' }
+async function setSettings(fields) {
   const [row] = await all('settings');
-  if (row) return save(update('settings', row, { user_id: row.user_id }, { progress_confirmations: n }));
+  if (row) return save(update('settings', row, { user_id: row.user_id }, fields));
 
   // Noch keine Zeile auf dem Gerät (z. B. ein neu angelegtes Konto).
   // Ausnahme von der Regel oben: user_id muss hier mit, weil sie der
@@ -401,10 +404,71 @@ export async function setProgressConfirmations(n) {
   // Gibt es die Zeile auf dem Server doch schon, wird das Anlegen
   // übersprungen (ignoreDuplicates) – darum zusätzlich ein "update".
   const user_id = await store.getMeta('userId');
-  const created = insert('settings', { user_id, progress_confirmations: n });
+  const created = insert('settings', { user_id, ...DEFAULT_SETTINGS, ...fields });
   const at = created.changes[0].put.changed_at;
   await save(created, {
     changes: [],
-    ops: [{ kind: 'update', table: 'settings', match: { user_id }, fields: { progress_confirmations: n }, at }],
+    ops: [{ kind: 'update', table: 'settings', match: { user_id }, fields, at }],
   });
+}
+
+// "Zeit zu steigern" nach 1× oder 2× in Folge (Phase 5)
+export function setProgressConfirmations(n) {
+  return setSettings({ progress_confirmations: n });
+}
+
+// Zuletzt gewählte Ansicht in der Übersicht: 'month' oder 'year' (A9)
+export function setViewMode(mode) {
+  return setSettings({ view_mode: mode });
+}
+
+// Farbe der Kästchen (A14), Name einer Apple-Farbe – siehe BOX_COLORS in ui.js
+export function setBoxColor(color) {
+  return setSettings({ box_color: color });
+}
+
+
+// ---------------------------------------------------------------------
+// Übersicht (Phase 6)
+// ---------------------------------------------------------------------
+
+// Alle Gym-Tage als Menge von Datums-Texten ("2026-12-19").
+// Gym-Tag = jeder Tag mit mindestens einem Training (Entscheidung 19.12.).
+// Zwei Trainings am selben Tag zählen als EIN Gym-Tag – dafür sorgt Set.
+// Ein Training entsteht erst beim Sichern der ersten Übung (Phase 4),
+// leere Trainings gibt es also nicht.
+export async function gymDays() {
+  return new Set((await all('workouts')).map((w) => w.date));
+}
+
+// Übungen, für die es ein Kraft-Diagramm gibt: Gewicht und Körpergewicht
+// mit mindestens einem Eintrag (Cardio hat kein Gewicht). Archivierte
+// Übungen bleiben wählbar – ihr Verlauf ist ja noch da.
+// Pro Übung: die Punkte fürs Diagramm, ÄLTESTER ZUERST.
+//   Körpergewicht ohne Zusatzgewicht zählt als 0 kg (wie in Phase 5).
+//   Mehrere Einträge an einem Tag: der schwerste zählt.
+export async function strengthHistory() {
+  const { exercises, workouts, workout_entries } =
+    await store.getAllMany(['exercises', 'workouts', 'workout_entries']);
+  const dateOf = new Map(workouts.map((w) => [w.id, w.date]));
+
+  const result = [];
+  for (const ex of exercises.filter((e) => e.type !== 'cardio').sort(byName)) {
+    const byDate = new Map();
+    for (const e of workout_entries) {
+      const date = dateOf.get(e.workout_id);
+      if (e.exercise_id !== ex.id || !date) continue;
+      const weight = e.weight_kg != null ? Number(e.weight_kg) : ex.type === 'bodyweight' ? 0 : null;
+      if (weight == null) continue;
+      const prev = byDate.get(date);
+      if (!prev || weight > prev.weight) {
+        byDate.set(date, { date, weight, sets: e.sets, reps: e.reps });
+      }
+    }
+    if (byDate.size) {
+      const points = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+      result.push({ exercise: ex, points });
+    }
+  }
+  return result;
 }

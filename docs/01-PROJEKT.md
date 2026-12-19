@@ -23,6 +23,8 @@ Nebenziel: dabei **Programmieren und SQL lernen**.
 | A10 | **Gemeinsamer Häufigkeits-Überblick** – einstellbar (18.12.) | „einstellen können, dass ich auch einen gemeinsamen Trainingsüberblick für die Häufigkeit habe, z. B. mit zwei unterschiedlichen Farben“ |
 | A11 | **Aktuelles Gewicht pro Übung** jederzeit eintragen (18.12.) | „das Gewicht für die jeweilige Übung immer eintragen können“ |
 | A12 | **„Nächstes Mal erhöhen“** markieren – nur während des Trainings (18.12.) | „nur während der Übung soll man eintragen können, dass man beim nächsten Mal das Gewicht erhöhen will“ |
+| A13 | **Kraftsteigerungs-Diagramm** in der Übersicht, unter dem Kästchenraster (19.12.) | „Man soll in einem Diagramm die Kraftsteigerung sehen bei Übersicht“ |
+| A14 | **Farbe der Kästchen** in der App wählbar, Standard Blau (19.12.) | „die Farben soll man in der App wählen können, standardmäßig soll Blau sein, das selbe Blau wie in der App“ |
 
 > Daten der Personen sind **komplett getrennt** (18.12.). A10 ist die einzige Ausnahme und nur, wenn eingeschaltet – Details siehe F-Gemeinsam.
 

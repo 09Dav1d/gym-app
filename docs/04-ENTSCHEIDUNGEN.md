@@ -65,3 +65,10 @@
 | 19.12.2026 | Pro Zeile **nur ein Hinweis**: „Heute erhöhen!“ vor „Zeit zu steigern“ vor „Seit X Einheiten gleiches Gewicht“ | Nutzer (F-Hinweis-Vorrang) |
 | 19.12.2026 | Migration 6: `settings.progress_confirmations` (1/2) + `settings.changed_at`; `exercises.hint_dismissed_entry_id` (ohne Fremdschlüssel – reine Markierung). Einstellungen werden jetzt offline gespeichert und abgeglichen | Claude (Umsetzung der Entscheidungen oben) |
 | 19.12.2026 | Gewicht der Einträge des **geöffneten** Trainings zählt nicht für die Hinweise dieses Trainings | Claude; sonst würde ein gerade gesicherter Eintrag den Hinweis für heute verändern |
+| 19.12.2026 | **Gym-Tag** = jeder Tag mit mindestens einem eingetragenen Training; Kästchen nur **an/aus** (keine Abstufung) | Nutzer (F-Heatmap) |
+| 19.12.2026 | Jahresansicht = **Kalenderjahr** (1.1.–31.12.), Monatsansicht = **Kalendermonat**; mit ‹ › zu früheren Monaten/Jahren **blättern** | Nutzer (F-Heatmap) |
+| 19.12.2026 | **Farbe der Kästchen wählbar** aus fester Auswahl an Apple-Farben, ändert **nur die Kästchen**; Standard **Blau** (= App-Blau `#007aff` / dunkel `#0a84ff`) | Nutzer (F-Heatmap, A14); feste Farben sehen hell und dunkel gut aus |
+| 19.12.2026 | **Kraftsteigerungs-Diagramm** (A13): Übung wählen → Gewicht jedes Trainings über die Zeit; Körpergewicht = Zusatzgewicht; Cardio ausgenommen. In der Übersicht **unter dem Kästchenraster** | Nutzer (F-Extras) |
+| 19.12.2026 | Jahresansicht als **12 kleine Monatskalender** (3 × 4, Woche ab Montag), Monat antippen → Monatsansicht; Monatsansicht = großer Kalender mit Tageszahlen; heute = Ring, Zukunft = blass | Claude (Design, Apple-Kalender-Stil), dem Nutzer zur Prüfung gezeigt |
+| 19.12.2026 | Diagramm: **ein Punkt pro Tag** (schwerstes Gewicht des Tages), Linie in App-Blau (nicht Kästchenfarbe – die gilt nur für Kästchen); Standard-Übung = zuletzt trainierte | Claude (Umsetzung von A13) |
+| 19.12.2026 | **Gemeinsame Ansicht** (A10: Teilen, zwei Farben, Entwürfe „beide waren da“) wird **später** gebaut, wenn die zweite Person ein Konto bekommt | Nutzer; dann echt testbar |

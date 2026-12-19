@@ -717,3 +717,193 @@ body:has(.sync-status:not([hidden])) .page {
 @media (prefers-reduced-motion: reduce) {
   .switch, .switch::before { transition: none; }
 }
+
+/* =====================================================================
+   Phase 6: Übersicht (Kästchenraster + Kraftsteigerung)
+   ===================================================================== */
+
+/* Farben der Kästchen (A14). Apple-Systemfarben; Grün, Türkis und Orange
+   im Hellmodus etwas dunkler (wie bei „Kontrast erhöhen“), sonst wären sie
+   neben einem leeren Kästchen kaum zu erkennen (nachgerechnet: Kontrast
+   jetzt mindestens 3:1). --box-ink = Farbe der Tageszahl im Kästchen. */
+:root {
+  --box-blue: #007aff;
+  --box-green: #1f9e45;
+  --box-teal: #00849c;
+  --box-indigo: #5856d6;
+  --box-purple: #af52de;
+  --box-pink: #ff2d55;
+  --box-red: #ff3b30;
+  --box-orange: #d35f00;
+  --box: var(--box-blue);
+  --box-ink: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --box-blue: #0a84ff;
+    --box-green: #30d158;
+    --box-teal: #40c8e0;
+    --box-indigo: #7d7aff;
+    --box-purple: #bf5af2;
+    --box-pink: #ff375f;
+    --box-red: #ff453a;
+    --box-orange: #ff9f0a;
+  }
+  /* Helle Farben im Dunkelmodus: schwarze Zahl ist besser lesbar als weiße */
+  [data-box="green"], [data-box="teal"], [data-box="orange"] { --box-ink: #000000; }
+}
+[data-box="blue"]   { --box: var(--box-blue); }
+[data-box="green"]  { --box: var(--box-green); }
+[data-box="teal"]   { --box: var(--box-teal); }
+[data-box="indigo"] { --box: var(--box-indigo); }
+[data-box="purple"] { --box: var(--box-purple); }
+[data-box="pink"]   { --box: var(--box-pink); }
+[data-box="red"]    { --box: var(--box-red); }
+[data-box="orange"] { --box: var(--box-orange); }
+
+/* ---------- Karte mit dem Raster ---------- */
+
+.heat { padding: 12px 16px 16px; }
+
+.heat-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.heat-title { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: 0.35px; line-height: 28px; }
+.heat-count { margin: 0; font-size: 15px; color: var(--text-2); line-height: 20px; }
+.heat-nav { display: flex; margin: -6px -12px 0 0; }
+.heat-nav .icon-button { border: 0; background: none; padding: 0; cursor: pointer; }
+.heat-nav .icon-button .icon { width: 22px; height: 22px; stroke-width: 2.4; }
+.heat-nav .icon-button:disabled { color: var(--text-3); cursor: default; }
+
+/* Ein Tag. Leer = graue Füllung, Gym-Tag = gewählte Farbe,
+   Zukunft = blasser, heute = Ring. */
+.day { display: block; aspect-ratio: 1; border-radius: 3px; background: var(--fill); }
+.day.gym { background: var(--box); }
+.day.future { background: none; box-shadow: inset 0 0 0 1px var(--fill); }
+.day.today { box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 3px var(--text-2); }
+
+/* Jahr: 3 × 4 kleine Monatskalender */
+.year-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px 16px;
+}
+.mini {
+  display: block;
+  align-self: start;            /* Knöpfe zentrieren sonst senkrecht → Monatsnamen verrutschen */
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.mini:active { opacity: 0.6; }
+.mini-name { display: block; font-size: 13px; font-weight: 600; line-height: 18px; margin-bottom: 4px; }
+.mini-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.mini-grid .day.today { box-shadow: 0 0 0 1px var(--card), 0 0 0 2px var(--text-2); }
+
+/* Monat: großer Kalender mit Tageszahlen */
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.weekdays-head { margin-bottom: 6px; }
+.weekdays-head span { text-align: center; font-size: 13px; color: var(--text-2); }
+.month-grid .day {
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.month-grid .day.gym { color: var(--box-ink); font-weight: 600; }
+.month-grid .day.future { color: var(--text-3); }
+.month-grid .day.today { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--text-2); }
+
+/* ---------- Kraftsteigerung ---------- */
+
+/* Übungsauswahl: natürliches iPhone-Auswahlrad, gestaltet wie eine Zeile */
+.select-row { cursor: pointer; }
+.select-row select {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 17px;
+  text-align: right;
+  text-align-last: right;
+  direction: ltr;
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+}
+.select-row > .icon {
+  flex: none;
+  width: 14px; height: 14px;
+  color: var(--text-3);
+  stroke-width: 2.6;
+  transform: rotate(90deg);
+  margin-left: -6px;
+  pointer-events: none;
+}
+
+.chart { position: relative; padding-bottom: 8px; }
+.chart::before {                         /* Trennlinie unter der Auswahl */
+  content: "";
+  position: absolute;
+  top: 0; left: 16px; right: 0;
+  border-top: 0.5px solid var(--separator);
+}
+.chart-head { padding: 12px 16px 4px; }
+.chart-value { margin: 0; font-size: 28px; font-weight: 700; line-height: 34px; }
+.chart-unit { font-size: 15px; font-weight: 400; color: var(--text-2); }
+.chart-sub { margin: 0; font-size: 15px; color: var(--text-2); line-height: 20px; min-height: 20px; }
+
+.chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;                   /* senkrecht scrollen geht weiter */
+  -webkit-user-select: none;
+  user-select: none;
+}
+.chart-svg .grid { stroke: var(--separator); stroke-width: 0.5; }
+.chart-svg .axis { fill: var(--text-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart-svg .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart-svg .area { fill: var(--accent); opacity: 0.1; }
+.chart-svg .dot { fill: var(--accent); stroke: var(--card); stroke-width: 2; }
+.chart-svg .cursor { stroke: var(--text-2); stroke-width: 1; }
+
+/* Nur für VoiceOver sichtbar (Tabelle mit allen Werten des Diagramms) */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Einstellungen: Farbauswahl ---------- */
+
+.swatches {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 16px;
+}
+.swatch {
+  width: 30px; height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--swatch);
+  cursor: pointer;
+}
+/* Gewählt: Ring mit kleinem Abstand (wie Apples Farbauswahl) */
+.swatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--swatch); }

@@ -98,3 +98,27 @@ Eine Fensterfunktion darf nicht direkt im `WHERE` stehen (das `WHERE` wird vorhe
 ```
 
 **Bonus:** Mach es für **alle** Übungen auf einmal. Tipp: `OVER (PARTITION BY … ORDER BY …)` – `PARTITION BY` startet das „vorherige Mal“ für jede Übung neu.
+
+---
+
+## Übung 6 – Gym-Tage pro Monat (Phase 6)
+**Ziel:** Für jeden Monat die Anzahl der **Gym-Tage** – also wie viele *verschiedene* Tage mit Training. Zwei Trainings am selben Tag zählen als **ein** Tag.
+**Neue Befehle:** `COUNT(DISTINCT …)`, `to_char(datum, 'YYYY-MM')`
+**Warum?** Genau diese Zahl steht in der Übersicht unter „Dezember 2026“ (z. B. „8 Gym-Tage“). Mit deiner Abfrage kannst du die App gegenprüfen.
+
+<details><summary>Hinweis 1 – Unterschied zu Übung 4</summary>
+
+`COUNT(*)` zählt Zeilen, also Trainings. `COUNT(DISTINCT date)` zählt jedes Datum nur einmal.
+</details>
+
+<details><summary>Hinweis 2 – nach Monat gruppieren</summary>
+
+`to_char(date, 'YYYY-MM')` macht aus `2026-12-19` den Text `2026-12`. Danach gruppieren (`GROUP BY`) und sortieren. Alternative aus Übung 4: `date_trunc('month', date)`.
+</details>
+
+**Deine Lösung:**
+```sql
+
+```
+
+**Bonus:** Die Gym-Tage für das ganze Jahr 2026 in **einer** Zahl (Vergleich mit der Jahresansicht).

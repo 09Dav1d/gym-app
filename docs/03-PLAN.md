@@ -43,8 +43,13 @@
 - **19.12.2026:** Details bestätigt, Vorrang der Hinweise geklärt. **Phase 5 gebaut (v0.4.0, `gym-v10`):** Migration 6 eingespielt (Advisors: keine neuen Hinweise). Neu `js/progress.js` (reine Rechen-Logik, 23 Testfälle mit Node bestanden), `data.js` (`progressHints`, `dismissHint`, `getSettings`, `setProgressConfirmations`), lokaler Speicher Version 2 mit Store `settings`, Abgleich inkl. Einstellungen. Training: Hinweis-Knopf „Zeit zu steigern“ (blau) / „Seit X Einheiten gleiches Gewicht“ (orange) unter dem Übungsnamen, antippen → „ausblenden?“. Einstellungen: Umschalter „Beim 1. Mal | 2× in Folge“. 🧠 Übung 5 in `06-SQL-UEBUNGEN.md` ausgeschrieben.
 - **19.12.2026:** Phase 5 im Browser getestet (Nutzer hat sich selbst angemeldet; 375×812, hell/dunkel). Echte Übungen des Nutzers: noch kein Hinweis (≤ 2 Einträge) – korrekt. Anzeige mit **nur lokal** veränderter Kopie geprüft (archivierte Test-Übungen im Push-Tag, Schrägbank rep_max 8, Butterfly „Heute erhöhen!“): „Zeit zu steigern“, „Seit 10 / 4 Einheiten gleiches Gewicht“, Vorrang „Heute erhöhen!“ ✅. Fix: Hinweis-Knopf bekommt eigene Zeile (Text wurde abgeschnitten). Tippflächen: Zeile öffnet Übung, Knopf fragt „ausblenden?“ → merkt neuesten Eintrag, Hinweis weg ✅. Einstellung 1×/2× wird gespeichert, hochgeladen und bleibt nach Neuladen ✅. **Upgrade vom iPhone-Stand** (lokaler Speicher Version 1 mit wartender Änderung) → Version 2, Änderung kam in Supabase an ✅. Fix: nach `versionchange` öffnet die App die Datenbank neu. DB danach exakt im Ausgangszustand (23 Trainings, 58 Einträge, keine Markierungen, Einstellung 1).
 - **19.12.2026:** v0.4.0 online. Nutzer-Rückmeldung vom iPhone: Hinweise erscheinen (Trizepsdrücken, Butterfly „Seit 3 Einheiten“), aber **unter einer Hinweis-Zeile fehlen die Trennlinien**. Ursache: Zeilenhöhe „normal“ der SF-Schrift → Hinweis-Zeile z. B. 67,6 px → alle Zeilen darunter auf halben Pixeln → iOS lässt 0,5-px-Linien weg. **Fix v0.4.1 (`gym-v11`):** feste Zeilenhöhen (Name/Werte 22 px, Knopf 18 px) → Hinweis-Zeile immer 68 px. Im Browser gemessen.
-- **Offen (Nutzer):** v0.4.1 auf dem iPhone prüfen (Trennlinien); SQL-Übung 5 (und 1–4) im SQL Editor.
-- **Nächster Schritt:** Phase 6 (Häufigkeits-Ansicht: Monat/Jahr, gemeinsame Ansicht) – vorher F-Heatmap klären. Aufwand **mittel**.
+- **19.12.2026:** Nutzer hat v0.4.1 auf dem iPhone geprüft: **Trennlinien wieder da** ✅. Steigerungs-Hinweise laufen mit echten Daten (Trizepsdrücken, Butterfly „Seit 3 Einheiten gleiches Gewicht“).
+- **Offen (Nutzer):** SQL-Übung 5 (und 1–4) im SQL Editor.
+- **19.12.2026:** F-Heatmap geklärt (Gym-Tag = Tag mit Training, Kalenderjahr/Kalendermonat mit Blättern, Farbe wählbar, Standard Blau). Neu: **A13 Kraftsteigerungs-Diagramm** (Gewicht pro Übung) und **A14 Farbwahl**. Gemeinsame Ansicht (A10) **verschoben**, bis die zweite Person ein Konto hat.
+- **19.12.2026:** **Phase 6 gebaut (v0.5.0, `gym-v12`):** Migration 7 (`settings.box_color`) eingespielt, Advisors ohne neue Hinweise. Neu `js/views/overview.js`: Umschalter Monat | Jahr (gespeichert in `view_mode`), Jahr = 12 kleine Monatskalender (Monat antippen → Monatsansicht), Monat = großer Kalender mit Tageszahlen, ‹ › blättern (vom ersten Training bis heute), heute mit Ring, Zukunft blass. Darunter „Kraftsteigerung“: Übung wählen (iPhone-Auswahlrad, archivierte unter „Archiviert“), aktuelles Gewicht groß + Veränderung seit dem ersten Training, Liniendiagramm (SVG), Finger drauflegen → Gewicht, Datum, Sätze × Wdh. des Punkts. Einstellungen: 8 Farbkreise „Farbe der Kästchen“. Farben nachgerechnet: Grün/Türkis/Orange im Hellmodus dunkler (Kontrast ≥ 3:1). 🧠 Übung 6 in `06-SQL-UEBUNGEN.md`.
+- **19.12.2026:** Phase 6 im Browser getestet (Nutzer hat sich angemeldet; 375×812, hell/dunkel): 22 Gym-Tage 2026 = Nov 14 + Dez 8 ✅, Blättern + Grenzen ✅, Monat antippen ✅, Diagramm Kniebeugen 70 → 80 kg (+10 kg) ✅, Antippen im Diagramm ✅, Farbe Grün → in Supabase ✅ → wieder Blau. Fix: Monatsnamen in der Jahresansicht standen unterschiedlich hoch (Knopf zentriert senkrecht). Die Ansicht steht auf „Monat“ (vom Nutzer beim Testen gewählt).
+- **Offen (Nutzer):** v0.5.0 auf dem iPhone ansehen (Übersicht, Diagramm mit dem Finger, Farbwahl). SQL-Übungen 1–6.
+- **Nächster Schritt:** Phase 7 (Widget) – vorher F-Widget klären. Aufwand **hoch**. Gemeinsame Ansicht (A10) kommt, sobald die zweite Person ein Konto hat.
 
 ---
 
@@ -120,15 +125,21 @@
 - [x] Logik umsetzen (JavaScript, `js/progress.js`) – 23 Testfälle mit Node bestanden
 - [x] Anzeige in der App: Hinweis-Knopf in der Übungsliste des Trainings, antippen → ausblenden; Einstellung „1× / 2× in Folge“
 - [x] Im Browser mit dem Konto des Nutzers getestet (375×812, hell/dunkel) – 19.12.
-- [ ] Nutzer: auf dem iPhone testen
+- [x] Nutzer: auf dem iPhone getestet (Hinweise erscheinen, Trennlinien-Fix v0.4.1 bestätigt) – 19.12.
 
-## Phase 6 – Häufigkeits-Ansicht in der App (A6, A9, A10)
+## Phase 6 – Häufigkeits-Ansicht in der App (A6, A9, A10, A13, A14)
 **Aufwand:** mittel · **Tools:** dataviz-Skill, frontend-design
 
-- [ ] Kästchen-Raster, gefüllt an Gym-Tagen – Umschalter **Monat / Jahr**
-- [ ] Einstellung „Gym-Tage teilen“ + Schalter „gemeinsame Ansicht“ (zwei Farben)
-- [ ] Entwürfe für „beide waren da“ zeigen: Mischfarbe vs. geteiltes Kästchen (F-Beide-Tage) → Nutzer wählt
-- [ ] Details laut F-Heatmap
+- [x] Details laut F-Heatmap geklärt – 19.12.
+- [x] Migration 7 (`settings.box_color`), Advisors ohne neue Hinweise
+- [x] Kästchen-Raster, gefüllt an Gym-Tagen – Umschalter **Monat / Jahr**, blättern
+- [x] A14: Farbe der Kästchen in den Einstellungen wählbar (Standard Blau)
+- [x] A13: Kraftsteigerungs-Diagramm unter dem Raster
+- [x] Im Browser getestet (375×812, hell/dunkel) – 19.12.
+- [ ] Nutzer: auf dem iPhone testen
+- [ ] 🧠 Übung 6: Gym-Tage pro Monat (`COUNT(DISTINCT …)`)
+- [ ] **Später** (wenn die zweite Person ein Konto hat): Einstellung „Gym-Tage teilen“ + Schalter „gemeinsame Ansicht“ (zwei Farben, Farbe der anderen Person)
+- [ ] **Später:** Entwürfe für „beide waren da“ zeigen: Mischfarbe vs. geteiltes Kästchen (F-Beide-Tage) → Nutzer wählt
 
 ## Phase 7 – Widget (A7)
 **Aufwand:** hoch (sicherer Zugang) · **Tools:** Context7 (Scriptable), supabase-Plugin

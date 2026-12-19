@@ -65,6 +65,20 @@ export function errorText(error) {
   return 'Das hat nicht geklappt. Bitte später erneut versuchen.';
 }
 
+// Farben für die Kästchen der Übersicht (A14). Die Farbwerte (hell/dunkel)
+// stehen in app.css als --box-blue usw.; hier nur Name und Reihenfolge.
+// Dieselben Namen erlaubt die Datenbank (Migration 7, settings.box_color).
+export const BOX_COLORS = [
+  { id: 'blue', name: 'Blau' },
+  { id: 'green', name: 'Grün' },
+  { id: 'teal', name: 'Türkis' },
+  { id: 'indigo', name: 'Indigo' },
+  { id: 'purple', name: 'Lila' },
+  { id: 'pink', name: 'Pink' },
+  { id: 'red', name: 'Rot' },
+  { id: 'orange', name: 'Orange' },
+];
+
 // Sichere Links: nur eigene IDs (UUIDs) in Adressen einsetzen
 export function href(...parts) {
   return '#/' + parts.map((p) => encodeURIComponent(p)).join('/');

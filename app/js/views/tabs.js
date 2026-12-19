@@ -1,19 +1,19 @@
 // Grundgerüst der App: Inhalt oben, Tab-Leiste unten (wie bei Apple-Apps).
-// Fertig: Training (Phase 4/5), Plan (Phase 3) und Einstellungen. Übersicht
-// ist noch ein Platzhalter (siehe docs/03-PLAN.md).
+// Training (Phase 4/5), Plan (Phase 3), Übersicht (Phase 6), Einstellungen.
 
 import { supabase } from '../supabase.js';
-import { esc, icon, toast } from '../ui.js';
+import { esc, icon, toast, BOX_COLORS } from '../ui.js';
 import { renderPlan } from './plan.js';
 import { renderTraining } from './training.js';
+import { renderOverview } from './overview.js';
 import { status, forget } from '../sync.js';
 import * as db from '../data.js';
 
 const TABS = [
-  { id: 'training',      title: 'Training',      phase: 'Phase 4: Training eintragen' },
-  { id: 'plan',          title: 'Plan',          phase: 'Phase 3: Trainingsplan & Übungen' },
-  { id: 'uebersicht',    title: 'Übersicht',     phase: 'Phase 6: Monats- und Jahresansicht' },
-  { id: 'einstellungen', title: 'Einstellungen', phase: null },
+  { id: 'training',      title: 'Training' },
+  { id: 'plan',          title: 'Plan' },
+  { id: 'uebersicht',    title: 'Übersicht' },
+  { id: 'einstellungen', title: 'Einstellungen' },
 ];
 
 export function renderTabs(root, user) {
@@ -25,8 +25,7 @@ export function renderTabs(root, user) {
   root.innerHTML = `
     <main class="page" id="page">
       ${OWN_PAGES.includes(active.id) ? '' : `<h1 class="large-title">${esc(active.title)}</h1>`}
-      ${active.id === 'einstellungen' ? settingsContent(user)
-        : OWN_PAGES.includes(active.id) ? '' : placeholder(active)}
+      ${active.id === 'einstellungen' ? settingsContent(user) : ''}
     </main>
 
     <!-- Hinweis, solange Änderungen nur auf dem iPhone liegen -->
@@ -45,9 +44,13 @@ export function renderTabs(root, user) {
   // Training und Plan zeichnen ihren Inhalt selbst
   if (active.id === 'plan') renderPlan(root.querySelector('#page'), rest);
   if (active.id === 'training') renderTraining(root.querySelector('#page'), rest);
+  if (active.id === 'uebersicht') renderOverview(root.querySelector('#page'));
 
   showSyncStatus(status);
-  if (active.id === 'einstellungen') setupProgressSetting(root);
+  if (active.id === 'einstellungen') {
+    setupProgressSetting(root);
+    setupBoxColor(root);
+  }
 
   const logout = root.querySelector('#logout');
   if (logout) {
@@ -69,7 +72,7 @@ export function renderTabs(root, user) {
 }
 
 // Tabs, die ihren Inhalt (inkl. Titel) selbst zeichnen
-const OWN_PAGES = ['plan', 'training'];
+const OWN_PAGES = ['plan', 'training', 'uebersicht'];
 
 // "2 Änderungen nicht synchronisiert" – nur sichtbar, wenn etwas wartet
 function showSyncStatus({ pending, online, syncing }) {
@@ -92,15 +95,6 @@ window.addEventListener('gym:rejected', () => {
   toast('Eine Änderung passte nicht mehr zum Stand auf dem Server und wurde verworfen.');
 });
 
-function placeholder(tab) {
-  return `
-    <div class="empty">
-      ${icon(tab.id)}
-      <p>Kommt bald</p>
-      <p class="hint">${esc(tab.phase)}</p>
-    </div>`;
-}
-
 function settingsContent(user) {
   return `
     <p class="section-title">„Zeit zu steigern“ zeigen</p>
@@ -109,6 +103,16 @@ function settingsContent(user) {
       <button type="button" role="radio" data-n="2" aria-checked="false">2× in Folge</button>
     </div>
     <p class="footnote left">Sobald du alle Ziel-Sätze mit der oberen Wiederholungs-Grenze geschafft hast – beim ersten Mal oder erst zweimal hintereinander mit demselben Gewicht.</p>
+
+    <p class="section-title">Farbe der Kästchen</p>
+    <div class="group">
+      <div class="swatches" id="box-color" role="radiogroup" aria-label="Farbe der Kästchen">
+        ${BOX_COLORS.map((c) => `
+          <button type="button" class="swatch" role="radio" data-color="${c.id}"
+                  style="--swatch: var(--box-${c.id})" aria-label="${esc(c.name)}" aria-checked="false"></button>`).join('')}
+      </div>
+    </div>
+    <p class="footnote left">Gym-Tage in der Übersicht.</p>
 
     <p class="section-title">Konto</p>
     <div class="group">
@@ -122,7 +126,7 @@ function settingsContent(user) {
       <button class="row row-button destructive" id="logout" type="button">Abmelden</button>
     </div>
 
-    <p class="footnote">Gym · Version 0.4.1 (Phase 5)</p>`;
+    <p class="footnote">Gym · Version 0.5.0 (Phase 6)</p>`;
 }
 
 // Umschalter "Zeit zu steigern zeigen": 1× oder 2× in Folge (Phase 5).
@@ -146,6 +150,28 @@ async function setupProgressSetting(root) {
     } catch (err) {
       toast('Speichern hat nicht geklappt.');
       mark((await db.getSettings()).progress_confirmations);
+    }
+  });
+}
+
+// Farbe der Kästchen (A14): Kreis antippen → sofort übernehmen und speichern.
+// Gespeichert wird der Name ('blue' …); die Farbwerte stehen in app.css.
+async function setupBoxColor(root) {
+  const box = root.querySelector('#box-color');
+  const mark = (color) => {
+    document.documentElement.dataset.box = color;
+    for (const b of box.children) b.setAttribute('aria-checked', String(b.dataset.color === color));
+  };
+  mark((await db.getSettings()).box_color);
+  box.addEventListener('click', async (e) => {
+    const color = e.target.closest('button')?.dataset.color;
+    if (!color) return;
+    mark(color);
+    try {
+      await db.setBoxColor(color);
+    } catch (err) {
+      toast('Speichern hat nicht geklappt.');
+      mark((await db.getSettings()).box_color);
     }
   });
 }

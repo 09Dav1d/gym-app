@@ -108,7 +108,7 @@ app/
 | `plan_day_exercises` | Welche Übungen an welchem Plan-Tag | `plan_day_id`, `exercise_id`, `position` |
 | `workouts` | Ein Gym-Besuch | `date`, `plan_day_id`, `notes` |
 | `workout_entries` | **Ein Eintrag pro Übung** in einem Training (F-Logging ✅) | `workout_id`, `exercise_id`, `weight_kg` (bei Körpergewicht = Zusatzgewicht), `sets`, `reps`, `duration_min` + `distance_km` (nur Cardio) |
-| `settings` | Einstellungen (eine Zeile pro Person) | `reminder_time`, `view_mode` (`month`/`year`), `show_shared`, `progress_confirmations` (1/2, Migration 6), `changed_at` – offline abgeglichen wird bisher nur `progress_confirmations` |
+| `settings` | Einstellungen (eine Zeile pro Person) | `reminder_time`, `view_mode` (`month`/`year`), `show_shared`, `progress_confirmations` (1/2, Migration 6), `box_color` (A14, Migration 7: `blue` · `green` · `teal` · `indigo` · `purple` · `pink` · `red` · `orange`, Standard `blue`), `changed_at` – offline abgeglichen werden `progress_confirmations`, `view_mode`, `box_color` |
 | `day_shares` | Freigabe der Gym-Tage an eine andere Person (A10) | `owner_id`, `viewer_id` – aktiv nur, wenn es die Zeile in **beide** Richtungen gibt |
 
 > Steigerungs-Hinweise (Phase 5) gelten für Gewicht und Körpergewicht (Zusatzgewicht), nicht für Cardio ✅ – siehe „Steigerungs-Logik“.
@@ -131,6 +131,7 @@ Jede Tabelle: `id`, `user_id` (→ `auth.users`), `created_at`, RLS an. Seit Mig
 - **Sicherheit:** 3× WARN „Signed-In Users Can Execute SECURITY DEFINER Function“ – **beabsichtigt**: die drei Funktionen oben müssen für angemeldete Personen aufrufbar sein und geben nur das Nötigste zurück. Bewusst akzeptiert.
 - Bekannte kleine Lücke (akzeptiert): `share_gym_days` verrät per `true/false`, ob es ein Konto zu einer E-Mail gibt – bei 2 Konten im geschlossenen Kreis unkritisch.
 - **Performance:** nur INFO „Unused Index“ – normal, weil die Datenbank noch leer ist.
+- **19.12.2026 (nach Migration 7):** keine neuen Hinweise (nur die bekannten 3 beabsichtigten WARN + Leaked Password Protection).
 - **19.12.2026 (nach Migration 6):** keine neuen Hinweise (gleiche 3 beabsichtigten WARN + Leaked Password Protection; Performance nur INFO „Unused Index“).
 - **18.12.2026 (nach Migration 5):** keine neuen Hinweise durch die Migration. Zusätzlich gemeldet: WARN „Leaked Password Protection Disabled“ (Auth-Einstellung, nicht DB) → in Phase 9 prüfen (evtl. nur im bezahlten Plan verfügbar).
 
