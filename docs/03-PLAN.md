@@ -39,7 +39,11 @@
 - **18.12.2026:** Training-Tab-Fragen geklärt (Vorschlag für heute + alle Tage + letzte Trainings, eigene Seite pro Übung, kein „Beenden“, jedes Mal neues Training, Extra-Übung, Datum änderbar) → `04-ENTSCHEIDUNGEN.md`.
 - **18.12.2026:** **Phase 4 gebaut (v0.3.0, `gym-v9`):** Migration 5 (`increase_next`, `changed_at` auf 5 Tabellen) eingespielt, Advisors ohne neue Hinweise durch die Migration. Neu: `js/store.js` (IndexedDB + Warteschlange), `js/sync.js` (Hoch-/Herunterladen, „letzte Änderung gewinnt“ über `changed_at`), `data.js` arbeitet nur noch lokal, Training-Tab `js/views/training.js`, gemeinsame Bausteine `js/views/common.js`, Pille „nicht synchronisiert“, Abmelden warnt bei nicht hochgeladenen Änderungen. Lokal getestet mit dem Konto des Nutzers (375×812, hell/dunkel): Training anlegen, Vorausfüllen, **offline speichern** (Supabase blockiert) → Warteschlange → Abgleich, „letzte Änderung gewinnt“ (neuere DB-Änderung blieb), „Heute erhöhen!“ + Ausblenden, Entwurf ohne Speichern erzeugt kein Training, Training löschen, Plan-Funktionen (anlegen, hinzufügen, Duplikat, löschen). DB danach exakt im Ausgangszustand (23 Trainings, 57 Einträge, Bankdrücken 50 kg).
 - **Offen (Nutzer):** v0.3.0 auf dem iPhone testen – besonders im **Flugmodus** eintragen und danach mit Empfang prüfen, ob die Pille verschwindet.
-- **Nächster Schritt:** Phase 5 (Steigerungs-Vorschläge) – vorher F-Progression klären. Aufwand **hoch**.
+- **19.12.2026:** F-Progression geklärt (geschaffte Wdh., Einstellung 1×/2× obere Grenze, ~3 Wochen, Gewicht + Körpergewicht, Hinweis ohne Zahl nur in der Übungsliste des Trainings, verschwindet bei höherem Gewicht oder Wegtippen) → `04-ENTSCHEIDUNGEN.md`. Neu offen: F-Progression-Details (Vorschläge von Claude, warten auf Bestätigung).
+- **19.12.2026:** Details bestätigt, Vorrang der Hinweise geklärt. **Phase 5 gebaut (v0.4.0, `gym-v10`):** Migration 6 eingespielt (Advisors: keine neuen Hinweise). Neu `js/progress.js` (reine Rechen-Logik, 23 Testfälle mit Node bestanden), `data.js` (`progressHints`, `dismissHint`, `getSettings`, `setProgressConfirmations`), lokaler Speicher Version 2 mit Store `settings`, Abgleich inkl. Einstellungen. Training: Hinweis-Knopf „Zeit zu steigern“ (blau) / „Seit X Einheiten gleiches Gewicht“ (orange) unter dem Übungsnamen, antippen → „ausblenden?“. Einstellungen: Umschalter „Beim 1. Mal | 2× in Folge“. 🧠 Übung 5 in `06-SQL-UEBUNGEN.md` ausgeschrieben.
+- **19.12.2026:** Phase 5 im Browser getestet (Nutzer hat sich selbst angemeldet; 375×812, hell/dunkel). Echte Übungen des Nutzers: noch kein Hinweis (≤ 2 Einträge) – korrekt. Anzeige mit **nur lokal** veränderter Kopie geprüft (archivierte Test-Übungen im Push-Tag, Schrägbank rep_max 8, Butterfly „Heute erhöhen!“): „Zeit zu steigern“, „Seit 10 / 4 Einheiten gleiches Gewicht“, Vorrang „Heute erhöhen!“ ✅. Fix: Hinweis-Knopf bekommt eigene Zeile (Text wurde abgeschnitten). Tippflächen: Zeile öffnet Übung, Knopf fragt „ausblenden?“ → merkt neuesten Eintrag, Hinweis weg ✅. Einstellung 1×/2× wird gespeichert, hochgeladen und bleibt nach Neuladen ✅. **Upgrade vom iPhone-Stand** (lokaler Speicher Version 1 mit wartender Änderung) → Version 2, Änderung kam in Supabase an ✅. Fix: nach `versionchange` öffnet die App die Datenbank neu. DB danach exakt im Ausgangszustand (23 Trainings, 58 Einträge, keine Markierungen, Einstellung 1).
+- **Offen (Nutzer):** v0.4.0 auf dem iPhone testen; SQL-Übung 5 (und 1–4) im SQL Editor.
+- **Nächster Schritt:** Phase 6 (Häufigkeits-Ansicht: Monat/Jahr, gemeinsame Ansicht) – vorher F-Heatmap klären. Aufwand **mittel**.
 
 ---
 
@@ -106,10 +110,16 @@
 ## Phase 5 – Steigerungs-Vorschläge (A4, A5)
 **Aufwand:** hoch · **Tools:** supabase-Plugin, Context7
 
-- [ ] Regeln final festlegen (F-Progression)
+- [x] Regeln final festlegen (F-Progression) – 19.12.
+- [x] Details bestätigen (F-Progression-Details) – 19.12.
 - [ ] 🧠 Übung 5: Wann wurde das Gewicht einer Übung zuletzt erhöht? (Fensterfunktion `LAG`)
-- [ ] Logik umsetzen (SQL-View oder JavaScript – wird mit dir entschieden)
-- [ ] Anzeige in der App: „Zeit zu steigern“ / „Seit X Einheiten gleiches Gewicht“
+- [x] Ort der Logik entschieden: **JavaScript** in der App – 19.12.
+- [x] Klären: nur der wichtigste Hinweis pro Zeile (F-Hinweis-Vorrang) – 19.12.
+- [x] Migration 6 (`progress_confirmations`, `hint_dismissed_entry_id`, `settings.changed_at`) eingespielt, Advisors ohne neue Hinweise
+- [x] Logik umsetzen (JavaScript, `js/progress.js`) – 23 Testfälle mit Node bestanden
+- [x] Anzeige in der App: Hinweis-Knopf in der Übungsliste des Trainings, antippen → ausblenden; Einstellung „1× / 2× in Folge“
+- [x] Im Browser mit dem Konto des Nutzers getestet (375×812, hell/dunkel) – 19.12.
+- [ ] Nutzer: auf dem iPhone testen
 
 ## Phase 6 – Häufigkeits-Ansicht in der App (A6, A9, A10)
 **Aufwand:** mittel · **Tools:** dataviz-Skill, frontend-design

@@ -51,3 +51,17 @@
 | 18.12.2026 | Plan-Tag antippen = **jedes Mal ein neues Training**; weitermachen über „Letzte Trainings“. Ein Training wird erst beim Sichern der ersten Übung angelegt (keine leeren Trainings) | Nutzer („Jedes Mal neu“); Zusammenführung mit „kein Beenden“ von Claude, dem Nutzer mitgeteilt |
 | 18.12.2026 | Im Training **„Übung hinzufügen“** (vorhandene Übung, nur für dieses Training, Plan bleibt gleich) | Nutzer |
 | 18.12.2026 | **Datum** eines Trainings änderbar (Standard: heute) – zum Nachtragen | Nutzer |
+| 19.12.2026 | Im Training werden die **geschafften** Wiederholungen eingetragen (nicht das Ziel) | Nutzer (F-Progression); nötig für „Ziel erreicht → steigern“ |
+| 19.12.2026 | „Zeit zu steigern“ bei Erreichen der oberen Wdh.-Grenze (alle Ziel-Sätze); **Einstellung: 1× oder 2× in Folge** | Nutzer (F-Progression) |
+| 19.12.2026 | „Seit X Einheiten gleiches Gewicht“ nach **ca. 3 Wochen**, umgerechnet in Einheiten nach Häufigkeit der Übung (A5) | Nutzer (F-Progression) |
+| 19.12.2026 | Steigerungs-Hinweise für **Gewicht + Körpergewicht** (Zusatzgewicht, 0 kg zählt), **nicht Cardio** | Nutzer (F-Progression) |
+| 19.12.2026 | Hinweis **nur als Text ohne Zahl**, **nur in der Übungsliste des Trainings**; verschwindet bei **höherem Gewicht oder Wegtippen** | Nutzer (F-Progression) |
+| 19.12.2026 | Weggetippter Hinweis kommt wieder: „Zeit zu steigern“ beim nächsten Training, das die Bedingung erneut erfüllt; „zu lange“ nach weiteren ~3 Wochen gleichem Gewicht | Nutzer (F-Progression-Details a) |
+| 19.12.2026 | Ohne `rep_max` kein „Zeit zu steigern“ (nur „zu lange“); ohne Ziel-Sätze zählen nur die Wdh. | Nutzer (F-Progression-Details b) |
+| 19.12.2026 | Häufigkeit einer Übung aus den **letzten 4 Wochen**; „zu lange“ frühestens nach **3 Einheiten** | Nutzer (F-Progression-Details c) |
+| 19.12.2026 | Steigerungs-Logik läuft in **JavaScript auf dem iPhone** (nicht als SQL-View). SQL-Übung 5 (`LAG`) bleibt Lernaufgabe im SQL Editor und dient zum Gegenprüfen | Nutzer; App ist offline-first, Hinweise sollen auch ohne Empfang sofort stimmen |
+| 19.12.2026 | Wegtippen: der Hinweis ist ein **eigener kleiner Knopf** in der Zeile → Antippen → Frage „Hinweis ausblenden?“ → OK | Nutzer; Zeile selbst öffnet weiter die Eingabeseite |
+| 19.12.2026 | Ist **„Heute erhöhen!“** gesetzt, entfällt **„Zeit zu steigern“** bei dieser Übung | Nutzer |
+| 19.12.2026 | Pro Zeile **nur ein Hinweis**: „Heute erhöhen!“ vor „Zeit zu steigern“ vor „Seit X Einheiten gleiches Gewicht“ | Nutzer (F-Hinweis-Vorrang) |
+| 19.12.2026 | Migration 6: `settings.progress_confirmations` (1/2) + `settings.changed_at`; `exercises.hint_dismissed_entry_id` (ohne Fremdschlüssel – reine Markierung). Einstellungen werden jetzt offline gespeichert und abgeglichen | Claude (Umsetzung der Entscheidungen oben) |
+| 19.12.2026 | Gewicht der Einträge des **geöffneten** Trainings zählt nicht für die Hinweise dieses Trainings | Claude; sonst würde ein gerade gesicherter Eintrag den Hinweis für heute verändern |

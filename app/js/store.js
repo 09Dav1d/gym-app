@@ -18,7 +18,8 @@
 // so geht nie eine Änderung verloren oder wird doppelt hochgeladen.
 
 const DB_NAME = 'gym';
-const DB_VERSION = 1;
+// Version 2 (Phase 5): neuer Store "settings" für die Einstellungen
+const DB_VERSION = 2;
 
 // Store-Name → Schlüssel (wie der Primärschlüssel in der Datenbank)
 export const TABLES = {
@@ -27,6 +28,7 @@ export const TABLES = {
   plan_day_exercises: ['plan_day_id', 'exercise_id'],   // zusammengesetzter Schlüssel
   workouts: 'id',
   workout_entries: 'id',
+  settings: 'user_id',                                   // genau eine Zeile pro Person
 };
 
 let dbPromise = null;
@@ -34,16 +36,30 @@ let dbPromise = null;
 function openDb() {
   dbPromise ??= new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
-    // Läuft nur beim allerersten Öffnen (oder wenn DB_VERSION steigt)
+    // Läuft beim allerersten Öffnen und wenn DB_VERSION steigt. Es werden
+    // nur Stores angelegt, die es noch nicht gibt – vorhandene Daten (auch
+    // eine wartende Warteschlange) bleiben beim Update erhalten.
     req.onupgradeneeded = () => {
       const db = req.result;
+      const has = (name) => db.objectStoreNames.contains(name);
       for (const [name, keyPath] of Object.entries(TABLES)) {
-        db.createObjectStore(name, { keyPath });
+        if (!has(name)) db.createObjectStore(name, { keyPath });
       }
-      db.createObjectStore('outbox', { keyPath: 'seq', autoIncrement: true });
-      db.createObjectStore('meta');
+      if (!has('outbox')) db.createObjectStore('outbox', { keyPath: 'seq', autoIncrement: true });
+      if (!has('meta')) db.createObjectStore('meta');
     };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      const db = req.result;
+      // Will eine neuere App-Version (anderer Tab) die Datenbank umbauen,
+      // geben wir sie frei, statt das Update zu blockieren. Der nächste
+      // Zugriff öffnet die Datenbank dann neu (statt die geschlossene
+      // Verbindung weiterzubenutzen).
+      db.onversionchange = () => {
+        db.close();
+        dbPromise = null;
+      };
+      resolve(db);
+    };
     req.onerror = () => reject(req.error);
   });
   return dbPromise;

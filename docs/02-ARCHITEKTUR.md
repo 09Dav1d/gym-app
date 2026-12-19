@@ -50,6 +50,7 @@ app/
    ├─ data.js              alle Daten-Funktionen (Plan, Übungen, Trainings) – nur lokal (Phase 4)
    ├─ store.js             lokaler Speicher: IndexedDB + Warteschlange (outbox) (Phase 4)
    ├─ sync.js              Abgleich mit Supabase: hochladen, herunterladen, Status (Phase 4)
+   ├─ progress.js          Steigerungs-Hinweise: reine Rechen-Logik, ohne Speicher/Oberfläche (Phase 5)
    ├─ sortable.js          Sortieren per Ziehen am Griff ≡ (Pointer Events, ohne Bibliothek)
    └─ views/               login.js, tabs.js, plan.js, training.js, common.js (gemeinsame Bausteine)
 ```
@@ -69,6 +70,7 @@ app/
 - **Abgleich** (`sync.js`): beim Start, nach jeder Änderung (0,4 s gesammelt), bei `online` und beim Wieder-Öffnen der App. Erst Warteschlange hochladen (der Reihe nach; kein Empfang → abbrechen), dann – nur wenn sie leer ist – alles herunterladen (seitenweise à 1000 Zeilen) und die lokale Kopie ersetzen. Listen-Seiten werden neu gezeichnet, wenn sich etwas geändert hat (nicht Formulare, nicht im Bearbeiten-Modus).
 - **Warteschlangen-Arten:** `insert` = `upsert … ignoreDuplicates` (nichts doppelt bei Wiederholung), `update` = nur geänderte Felder **und nur, wenn `changed_at` in der DB älter ist** (letzte Änderung gewinnt, zeilenweise), `delete` = `match`. Vom Server endgültig abgelehnte Einträge (4xx außer 401/408/429) werden verworfen + Hinweis; vorübergehende Fehler (kein Empfang, 401, 5xx) bleiben liegen.
 - **`changed_at`** setzt die App (Uhrzeit der Änderung auf dem Gerät, streng steigend). `updated_at` (Trigger) bleibt = Zeit des Hochladens.
+- **Lokaler Speicher Version 2 (Phase 5):** neuer Store `settings`. Beim Update werden nur fehlende Stores angelegt – Daten und Warteschlange bleiben (getestet). Will eine neuere Version umbauen (`versionchange`), schließt die App ihre Verbindung und öffnet beim nächsten Zugriff neu.
 - **Konto-Wechsel / Abmelden:** lokale Daten werden gelöscht; Abmelden warnt, wenn noch Änderungen warten.
 - **Erster Start** braucht einmal Internet (sonst Hinweis „Keine Verbindung“ + „Erneut versuchen“).
 - Grenze: Uhr des Geräts muss ungefähr stimmen (für „letzte Änderung gewinnt“).
@@ -101,19 +103,19 @@ app/
 
 | Tabelle | Zweck | Wichtige Spalten |
 |---|---|---|
-| `exercises` | Übungen | `name`, `type` (`weight` / `bodyweight` / `cardio`), `current_weight_kg` (A11), `rep_min`, `rep_max`, `target_sets`, `increment_kg`, `archived`, `increase_next` (A12, Migration 5) |
+| `exercises` | Übungen | `name`, `type` (`weight` / `bodyweight` / `cardio`), `current_weight_kg` (A11), `rep_min`, `rep_max`, `target_sets`, `increment_kg`, `archived`, `increase_next` (A12, Migration 5), `hint_dismissed_entry_id` (Phase 5, Migration 6) |
 | `plan_days` | Trainingstage im Plan (z. B. „Push“) | `name`, `weekday` (0–6, evtl. leer), `position` |
 | `plan_day_exercises` | Welche Übungen an welchem Plan-Tag | `plan_day_id`, `exercise_id`, `position` |
 | `workouts` | Ein Gym-Besuch | `date`, `plan_day_id`, `notes` |
 | `workout_entries` | **Ein Eintrag pro Übung** in einem Training (F-Logging ✅) | `workout_id`, `exercise_id`, `weight_kg` (bei Körpergewicht = Zusatzgewicht), `sets`, `reps`, `duration_min` + `distance_km` (nur Cardio) |
-| `settings` | Einstellungen | `reminder_time`, `widget_token_hash`, `view_mode` (`month`/`year`), `show_shared` |
+| `settings` | Einstellungen (eine Zeile pro Person) | `reminder_time`, `view_mode` (`month`/`year`), `show_shared`, `progress_confirmations` (1/2, Migration 6), `changed_at` – offline abgeglichen wird bisher nur `progress_confirmations` |
 | `day_shares` | Freigabe der Gym-Tage an eine andere Person (A10) | `owner_id`, `viewer_id` – aktiv nur, wenn es die Zeile in **beide** Richtungen gibt |
 
-> Steigerungs-Vorschläge (Phase 5) gelten zunächst für Gewicht und Körpergewicht+Zusatz. Ob/wie Cardio Vorschläge bekommt → ❓ vor Phase 5 fragen.
+> Steigerungs-Hinweise (Phase 5) gelten für Gewicht und Körpergewicht (Zusatzgewicht), nicht für Cardio ✅ – siehe „Steigerungs-Logik“.
 
 > Offline: Jeder Eintrag bekommt seine `id` (UUID) schon auf dem iPhone, damit beim späteren Hochladen nichts doppelt entsteht.
 
-Jede Tabelle: `id`, `user_id` (→ `auth.users`), `created_at`, RLS an. Seit Migration 5 zusätzlich `changed_at` (exercises, plan_days, plan_day_exercises, workouts, workout_entries) für den Offline-Abgleich.
+Jede Tabelle: `id`, `user_id` (→ `auth.users`), `created_at`, RLS an. Seit Migration 5 zusätzlich `changed_at` (exercises, plan_days, plan_day_exercises, workouts, workout_entries; seit Migration 6 auch settings) für den Offline-Abgleich.
 
 ### Funktionen (API, nur für angemeldete Personen)
 
@@ -129,12 +131,17 @@ Jede Tabelle: `id`, `user_id` (→ `auth.users`), `created_at`, RLS an. Seit Mig
 - **Sicherheit:** 3× WARN „Signed-In Users Can Execute SECURITY DEFINER Function“ – **beabsichtigt**: die drei Funktionen oben müssen für angemeldete Personen aufrufbar sein und geben nur das Nötigste zurück. Bewusst akzeptiert.
 - Bekannte kleine Lücke (akzeptiert): `share_gym_days` verrät per `true/false`, ob es ein Konto zu einer E-Mail gibt – bei 2 Konten im geschlossenen Kreis unkritisch.
 - **Performance:** nur INFO „Unused Index“ – normal, weil die Datenbank noch leer ist.
+- **19.12.2026 (nach Migration 6):** keine neuen Hinweise (gleiche 3 beabsichtigten WARN + Leaked Password Protection; Performance nur INFO „Unused Index“).
 - **18.12.2026 (nach Migration 5):** keine neuen Hinweise durch die Migration. Zusätzlich gemeldet: WARN „Leaked Password Protection Disabled“ (Auth-Einstellung, nicht DB) → in Phase 9 prüfen (evtl. nur im bezahlten Plan verfügbar).
 
-## Steigerungs-Logik – Vorschlag 🟡
+## Steigerungs-Logik ✅ (F-Progression, 19.12.2026 – umgesetzt in `app/js/progress.js`)
 
-1. **Double Progression (angepasst an „ein Eintrag pro Übung“):** Jede Übung hat einen Wiederholungsbereich (z. B. 8–12). Erreicht der Eintrag die obere Grenze (z. B. 3×12) → Vorschlag: Gewicht + `increment_kg`. Funktioniert nur, wenn die *geschafften* Wiederholungen eingetragen werden – ❓ F-Progression.
-2. **„Zu lange auf demselben Gewicht“:** Die App zählt, wie viele Einheiten dieser Übung seit der letzten Gewichtserhöhung vergangen sind. Ab einer Grenze (Vorschlag: 4–6 Einheiten) erscheint ein Hinweis.
-3. **Bezug zur Trainingshäufigkeit (A5):** Die Grenze wird aus der echten Häufigkeit berechnet (Einheiten pro Woche für diese Übung aus den letzten Wochen), damit z. B. „3 Wochen“ bei 1×/Woche und 2×/Woche unterschiedlich viele Einheiten bedeuten.
+Gilt für Übungsarten **Gewicht** und **Körpergewicht** (dort zählt das Zusatzgewicht, 0 kg zählt auch). Cardio: keine Hinweise. Eingetragene Wiederholungen = **geschaffte** Wiederholungen.
 
-Genaue Zahlen und Regeln: ❓ siehe F-Progression.
+1. **„Zeit zu steigern“ (Double Progression):** Eintrag erreicht die obere Grenze = Sätze ≥ Ziel-Sätze **und** Wdh. ≥ `rep_max` beim selben Gewicht. **Einstellung** (unter Einstellungen): schon nach **1×** oder erst nach **2× in Folge**. Anzeige **nur als Hinweis, ohne Zahl** (kein vorgeschlagenes Gewicht, Feld bleibt unverändert).
+2. **„Seit X Einheiten gleiches Gewicht“:** Die App zählt die Einheiten dieser Übung seit der letzten Gewichtserhöhung. Hinweis nach **ca. 3 Wochen** gleichem Gewicht.
+3. **Bezug zur Trainingshäufigkeit (A5):** „3 Wochen“ wird in Einheiten umgerechnet – aus der echten Häufigkeit dieser Übung (z. B. 2×/Woche → nach 6 Einheiten).
+4. **Verschwinden:** automatisch, sobald ein höheres Gewicht eingetragen wird, **oder** durch Wegtippen.
+5. **Ort:** kleines Zeichen neben der Übung in der **Übungsliste des Trainings** (nicht auf der Eingabeseite, nicht im Plan-Tab).
+
+6. **Details (F-Progression-Details, bestätigt 19.12.):** Weggetippt → „Zeit zu steigern“ kommt beim nächsten Training mit erfüllter Bedingung wieder, „zu lange“ nach weiteren ~3 Wochen. Ohne `rep_max` nur „zu lange“; ohne Ziel-Sätze zählen nur die Wdh. Häufigkeit aus den letzten 4 Wochen, „zu lange“ frühestens nach 3 Einheiten.

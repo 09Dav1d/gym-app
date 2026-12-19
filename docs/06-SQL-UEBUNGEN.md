@@ -8,7 +8,7 @@
 
 | Tabelle | Wichtige Spalten |
 |---|---|
-| `exercises` | `id`, `name`, `type`, `current_weight_kg`, `rep_min`, `rep_max`, `increment_kg`, `archived` |
+| `exercises` | `id`, `name`, `type`, `current_weight_kg`, `rep_min`, `rep_max`, `target_sets`, `increment_kg`, `archived` |
 | `plan_days` | `id`, `name`, `weekdays` |
 | `plan_day_exercises` | `plan_day_id`, `exercise_id`, `position` |
 | `workouts` | `id`, `date`, `plan_day_id` |
@@ -72,5 +72,29 @@ Das Gewicht steht in `workout_entries`, der Name in `exercises`. Verbinde sie ü
 
 ---
 
-## Später (Phase 5)
-- Übung 5: Wann wurde das Gewicht einer Übung zuletzt erhöht? (Fensterfunktion `LAG`)
+## Übung 5 – Wann wurde das Gewicht zuletzt erhöht? (Phase 5)
+**Ziel:** Für **eine** Übung (z. B. Bankdrücken) alle Einträge nach Datum, und daneben das Gewicht vom **vorherigen** Mal. Danach nur die Zeilen, in denen das Gewicht **höher** war als vorher – die neueste davon ist die letzte Erhöhung.
+**Neue Befehle:** Fensterfunktion `LAG(spalte) OVER (ORDER BY …)`, Unterabfrage (`SELECT … FROM (SELECT …) AS t`)
+**Warum?** Genau das rechnet die App in `app/js/progress.js` für den Hinweis „Seit X Einheiten gleiches Gewicht“. Mit deiner Abfrage kannst du die App gegenprüfen.
+
+<details><summary>Hinweis 1 – die Daten zusammenholen</summary>
+
+Das Datum steht in `workouts`, das Gewicht in `workout_entries`, der Name in `exercises`. Du brauchst also zwei `JOIN`s. Filtere mit `WHERE exercises.name = 'Bankdrücken'`.
+</details>
+
+<details><summary>Hinweis 2 – LAG</summary>
+
+`LAG(weight_kg) OVER (ORDER BY workouts.date)` liefert in jeder Zeile das Gewicht der **Zeile davor** (in der ersten Zeile `NULL`). Gib der Spalte mit `AS vorher` einen Namen.
+</details>
+
+<details><summary>Hinweis 3 – nur die Erhöhungen</summary>
+
+Eine Fensterfunktion darf nicht direkt im `WHERE` stehen (das `WHERE` wird vorher ausgeführt). Packe deshalb die Abfrage aus Hinweis 2 in eine Unterabfrage und filtere außen: `… WHERE weight_kg > vorher`. Zum Schluss neueste zuerst sortieren.
+</details>
+
+**Deine Lösung:**
+```sql
+
+```
+
+**Bonus:** Mach es für **alle** Übungen auf einmal. Tipp: `OVER (PARTITION BY … ORDER BY …)` – `PARTITION BY` startet das „vorherige Mal“ für jede Übung neu.

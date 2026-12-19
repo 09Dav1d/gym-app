@@ -1,5 +1,5 @@
 // Grundgerüst der App: Inhalt oben, Tab-Leiste unten (wie bei Apple-Apps).
-// Fertig: Training (Phase 4), Plan (Phase 3) und Einstellungen. Übersicht
+// Fertig: Training (Phase 4/5), Plan (Phase 3) und Einstellungen. Übersicht
 // ist noch ein Platzhalter (siehe docs/03-PLAN.md).
 
 import { supabase } from '../supabase.js';
@@ -7,6 +7,7 @@ import { esc, icon, toast } from '../ui.js';
 import { renderPlan } from './plan.js';
 import { renderTraining } from './training.js';
 import { status, forget } from '../sync.js';
+import * as db from '../data.js';
 
 const TABS = [
   { id: 'training',      title: 'Training',      phase: 'Phase 4: Training eintragen' },
@@ -46,6 +47,7 @@ export function renderTabs(root, user) {
   if (active.id === 'training') renderTraining(root.querySelector('#page'), rest);
 
   showSyncStatus(status);
+  if (active.id === 'einstellungen') setupProgressSetting(root);
 
   const logout = root.querySelector('#logout');
   if (logout) {
@@ -101,6 +103,13 @@ function placeholder(tab) {
 
 function settingsContent(user) {
   return `
+    <p class="section-title">„Zeit zu steigern“ zeigen</p>
+    <div class="segmented" id="progress-setting" role="radiogroup" aria-label="Zeit zu steigern zeigen">
+      <button type="button" role="radio" data-n="1" aria-checked="false">Beim 1. Mal</button>
+      <button type="button" role="radio" data-n="2" aria-checked="false">2× in Folge</button>
+    </div>
+    <p class="footnote left">Sobald du alle Ziel-Sätze mit der oberen Wiederholungs-Grenze geschafft hast – beim ersten Mal oder erst zweimal hintereinander mit demselben Gewicht.</p>
+
     <p class="section-title">Konto</p>
     <div class="group">
       <div class="row">
@@ -113,7 +122,32 @@ function settingsContent(user) {
       <button class="row row-button destructive" id="logout" type="button">Abmelden</button>
     </div>
 
-    <p class="footnote">Gym · Version 0.3.0 (Phase 4)</p>`;
+    <p class="footnote">Gym · Version 0.4.0 (Phase 5)</p>`;
+}
+
+// Umschalter "Zeit zu steigern zeigen": 1× oder 2× in Folge (Phase 5).
+// Der Wert liegt auf dem iPhone und wird mit Supabase abgeglichen.
+async function setupProgressSetting(root) {
+  const box = root.querySelector('#progress-setting');
+  const mark = (n) => {
+    for (const b of box.children) {
+      const on = Number(b.dataset.n) === n;
+      b.classList.toggle('selected', on);
+      b.setAttribute('aria-checked', String(on));
+    }
+  };
+  mark((await db.getSettings()).progress_confirmations);
+  box.addEventListener('click', async (e) => {
+    const n = Number(e.target.closest('button')?.dataset.n);
+    if (!n) return;
+    mark(n);
+    try {
+      await db.setProgressConfirmations(n);
+    } catch (err) {
+      toast('Speichern hat nicht geklappt.');
+      mark((await db.getSettings()).progress_confirmations);
+    }
+  });
 }
 
 // Kaputte Adressen (z. B. "%E0") sollen die App nicht abstürzen lassen

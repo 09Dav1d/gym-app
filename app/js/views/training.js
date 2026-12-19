@@ -135,7 +135,10 @@ async function workoutPage(page, current, id) {
   if (!workout) return show(page, messagePage('Nicht gefunden', 'Dieses Training gibt es nicht (mehr).'));
 
   const { day, items } = await workoutExercises(workout);
-  const lasts = await Promise.all(items.map(({ ex }) => db.lastEntry(ex.id, id)));
+  const [lasts, hints] = await Promise.all([
+    Promise.all(items.map(({ ex }) => db.lastEntry(ex.id, id))),
+    db.progressHints(items.map(({ ex }) => ex), id, todayIso()),
+  ]);
   if (!current()) return;
 
   show(page, `
@@ -150,14 +153,7 @@ async function workoutPage(page, current, id) {
 
     <p class="section-title">Übungen</p>
     <div class="group">
-      ${items.map(({ ex, entry }, i) => `
-        <a class="row row-link ${entry ? 'done' : ''}" href="${href('training', id, 'uebung', ex.id)}">
-          <span class="done-mark" aria-label="${entry ? 'erledigt' : 'offen'}">${entry ? icon('check') : ''}</span>
-          ${rowText(ex.name, entry ? valueText(ex, entry) : '')}
-          ${!entry && ex.increase_next ? '<span class="badge-up">Heute erhöhen!</span>' : ''}
-          ${!entry && !ex.increase_next && lasts[i] ? `<span class="row-value">${esc(valueText(ex, lasts[i]))}</span>` : ''}
-          ${icon('chevron')}
-        </a>`).join('')}
+      ${items.map(({ ex, entry }, i) => exerciseRow(id, ex, entry, lasts[i], entry ? null : hints.get(ex.id))).join('')}
       <a class="row row-action" href="${href('training', id, 'hinzufuegen')}">${icon('plus')}<span>Übung hinzufügen</span></a>
     </div>
     <p class="footnote left">${workout.isDraft
@@ -187,6 +183,20 @@ async function workoutPage(page, current, id) {
       }
     }
   });
+
+  // Steigerungs-Hinweis antippen → nachfragen → ausblenden (Entscheidung 19.12.)
+  for (const button of page.querySelectorAll('.hint-pill')) {
+    button.addEventListener('click', async () => {
+      const ex = items.find((it) => it.ex.id === button.dataset.exercise)?.ex;
+      if (!ex || !confirm(`Hinweis „${button.dataset.text}“ für „${ex.name}“ ausblenden?`)) return;
+      try {
+        await db.dismissHint(ex.id, id);
+        button.remove();                         // ohne Neuzeichnen: Liste springt nicht nach oben
+      } catch (err) {
+        toast(errorText(err));
+      }
+    });
+  }
 
   page.querySelector('#delete')?.addEventListener('click', async () => {
     const ok = confirm(`Training vom ${dateText(workout.date)} löschen?\n\nAlle Einträge darin werden gelöscht. Das kann nicht rückgängig gemacht werden.`);
@@ -414,6 +424,47 @@ function messagePage(title, text) {
   return `
     ${navbar({ back: href('training'), backLabel: 'Training', title: '' })}
     ${emptyState(title, text)}`;
+}
+
+// Eine Zeile der Übungsliste eines Trainings.
+//   Erledigt:          Häkchen + eingetragene Werte
+//   Offen:             grau rechts die Werte vom letzten Mal
+//   "Heute erhöhen!":  blauer Text rechts (A12, wie in Phase 4)
+//   Steigerungs-Hinweis (Phase 5): eigener kleiner Knopf in einer zweiten
+//     Zeile unter dem Namen (volle Breite, damit der Text nicht abbricht).
+//     Weil ein Knopf nicht IN einem Link liegen darf, ist die Zeile hier
+//     ein <div>; ein unsichtbarer Link (.row-cover) liegt über der ganzen
+//     Zeile und öffnet die Übung, der Knopf liegt darüber.
+function exerciseRow(workoutId, ex, entry, last, hint) {
+  const link = href('training', workoutId, 'uebung', ex.id);
+  const mark = `<span class="done-mark" aria-label="${entry ? 'erledigt' : 'offen'}">${entry ? icon('check') : ''}</span>`;
+  const lastValue = last ? `<span class="row-value">${esc(valueText(ex, last))}</span>` : '';
+
+  if (hint?.kind === 'progress' || hint?.kind === 'stale') {
+    const text = hint.kind === 'progress'
+      ? 'Zeit zu steigern'
+      : `Seit ${hint.units} Einheiten gleiches Gewicht`;
+    return `
+      <div class="row row-link has-hint">
+        <a class="row-cover" href="${link}" aria-label="${esc(ex.name)}"></a>
+        ${mark}
+        ${rowText(ex.name, '')}
+        ${lastValue}
+        ${icon('chevron')}
+        <div class="hint-line">
+          <button class="hint-pill ${hint.kind}" type="button" data-exercise="${esc(ex.id)}" data-text="${esc(text)}"
+                  aria-label="${esc(text)} – antippen zum Ausblenden">${icon('up')}<span>${esc(text)}</span></button>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <a class="row row-link ${entry ? 'done' : ''}" href="${link}">
+      ${mark}
+      ${rowText(ex.name, entry ? valueText(ex, entry) : '')}
+      ${hint?.kind === 'increase' ? '<span class="badge-up">Heute erhöhen!</span>' : entry ? '' : lastValue}
+      ${icon('chevron')}
+    </a>`;
 }
 
 // Werte eines Eintrags kurz: "60 kg · 3 × 10", "+ 5 kg · 3 × 8", "30 min · 5 km"

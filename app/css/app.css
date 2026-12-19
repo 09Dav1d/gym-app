@@ -597,6 +597,42 @@ a:focus-visible, button:focus-visible {
   white-space: nowrap;
 }
 
+/* Steigerungs-Hinweise in der Übungsliste (Phase 5).
+   Die Zeile ist ein <div>: ein unsichtbarer Link deckt sie ganz ab
+   (öffnet die Übung), der Hinweis-Knopf liegt darüber. */
+.row-cover { position: absolute; inset: 0; z-index: 0; }
+.has-hint { flex-wrap: wrap; row-gap: 0; }             /* Knopf rutscht in eine 2. Zeile */
+.has-hint > .icon, .has-hint > .row-value { position: relative; pointer-events: none; }
+.has-hint .row-text { padding-bottom: 2px; }
+/* ganze Breite = erzwingt die 2. Zeile; unter den Namen eingerückt
+   (Häkchen-Spalte 22 px + Abstand 12 px − 4 px) */
+.hint-line { flex: 0 0 100%; padding: 0 0 10px 30px; min-width: 0; }
+.hint-pill {                                            /* liegt über dem Link */
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  padding: 3px 9px 3px 6px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.hint-pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hint-pill .icon { flex: none; width: 14px; height: 14px; stroke-width: 2.8; }
+.hint-pill:active { opacity: 0.6; }
+/* "Seit X Einheiten gleich": iOS-Orange statt Blau – Erinnerung, kein Erfolg */
+.hint-pill.stale { --hint: #ff9500; color: #c76a00; background: color-mix(in srgb, var(--hint) 16%, transparent); }
+@media (prefers-color-scheme: dark) {
+  .hint-pill.stale { --hint: #ff9f0a; color: #ff9f0a; }
+}
+
 /* Hinweis-Karte auf der Eingabe-Seite */
 .increase-hint .row { padding-top: 4px; padding-bottom: 4px; }
 .increase-hint .row-subtitle { white-space: normal; }   /* ganzer Satz, nicht abschneiden */

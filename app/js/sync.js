@@ -22,18 +22,21 @@ import * as store from './store.js';
 // Spalten, die die App von jeder Tabelle braucht (lokal genauso gespeichert)
 export const COLUMNS = {
   exercises: ['id', 'name', 'type', 'current_weight_kg', 'rep_min', 'rep_max', 'target_sets',
-              'increment_kg', 'archived', 'increase_next', 'created_at', 'changed_at'],
+              'increment_kg', 'archived', 'increase_next', 'hint_dismissed_entry_id',
+              'created_at', 'changed_at'],
   plan_days: ['id', 'name', 'weekdays', 'position', 'created_at', 'changed_at'],
   plan_day_exercises: ['plan_day_id', 'exercise_id', 'position', 'changed_at'],
   workouts: ['id', 'date', 'plan_day_id', 'notes', 'created_at', 'changed_at'],
   workout_entries: ['id', 'workout_id', 'exercise_id', 'weight_kg', 'sets', 'reps',
                     'duration_min', 'distance_km', 'created_at', 'changed_at'],
+  // Phase 5: nur die Einstellungen, die die App schon benutzt
+  settings: ['user_id', 'progress_confirmations', 'changed_at'],
 };
 
 // Bei Konflikten (Zeile gibt es schon) erkennt Supabase die Zeile hieran
 const CONFLICT_KEY = {
   exercises: 'id', plan_days: 'id', workouts: 'id', workout_entries: 'id',
-  plan_day_exercises: 'plan_day_id,exercise_id',
+  plan_day_exercises: 'plan_day_id,exercise_id', settings: 'user_id',
 };
 
 // Zeile in eine feste Form bringen: immer dieselben Spalten in derselben

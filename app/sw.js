@@ -7,7 +7,7 @@
 // WICHTIG: Bei jeder Änderung an App-Dateien VERSION erhöhen, damit
 // iPhones die neue Version laden.
 
-const VERSION = 'gym-v9';
+const VERSION = 'gym-v10';
 
 // Die "App-Hülle": alles, was zum Starten nötig ist
 const APP_SHELL = [
@@ -22,6 +22,7 @@ const APP_SHELL = [
   './js/data.js',
   './js/store.js',
   './js/sync.js',
+  './js/progress.js',
   './js/sortable.js',
   './js/views/login.js',
   './js/views/tabs.js',

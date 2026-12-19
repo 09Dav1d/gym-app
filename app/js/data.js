@@ -14,6 +14,7 @@
 
 import * as store from './store.js';
 import { scheduleSync, normalize } from './sync.js';
+import { progressHint } from './progress.js';
 
 // Deutsch sortieren ("Übung" bei U, nicht hinter Z)
 const byName = (a, b) => a.name.localeCompare(b.name, 'de');
@@ -271,16 +272,20 @@ export async function getWorkout(id) {
   return { ...workout, entries: workout_entries.filter((e) => e.workout_id === id) };
 }
 
-// Letzter Eintrag einer Übung (für "Zuletzt …" und zum Vorausfüllen).
+// Alle Einträge einer Übung mit dem Datum ihres Trainings, NEUESTER ZUERST.
 // exceptWorkoutId: das gerade geöffnete Training nicht mitzählen.
-export async function lastEntry(exerciseId, exceptWorkoutId) {
-  const { workouts, workout_entries } = await store.getAllMany(['workouts', 'workout_entries']);
+function entriesOf(exerciseId, exceptWorkoutId, workouts, workout_entries) {
   const byId = new Map(workouts.map((w) => [w.id, w]));
-  const candidates = workout_entries
+  return workout_entries
     .filter((e) => e.exercise_id === exerciseId && e.workout_id !== exceptWorkoutId && byId.has(e.workout_id))
     .map((e) => ({ ...e, date: byId.get(e.workout_id).date, workoutCreated: byId.get(e.workout_id).created_at }))
     .sort((a, b) => b.date.localeCompare(a.date) || b.workoutCreated.localeCompare(a.workoutCreated));
-  return candidates[0] ?? null;
+}
+
+// Letzter Eintrag einer Übung (für "Zuletzt …" und zum Vorausfüllen).
+export async function lastEntry(exerciseId, exceptWorkoutId) {
+  const { workouts, workout_entries } = await store.getAllMany(['workouts', 'workout_entries']);
+  return entriesOf(exerciseId, exceptWorkoutId, workouts, workout_entries)[0] ?? null;
 }
 
 // Einen Eintrag speichern.
@@ -345,4 +350,61 @@ export async function deleteWorkout(id) {
 // Hinweis "Heute erhöhen!" wegtippen
 export function dismissIncrease(exerciseId) {
   return updateExercise(exerciseId, { increase_next: false });
+}
+
+
+// ---------------------------------------------------------------------
+// Steigerungs-Hinweise (Phase 5)
+// ---------------------------------------------------------------------
+
+// Hinweise für mehrere Übungen eines Trainings: Map Übungs-ID → Hinweis
+// (siehe progress.js). Das geöffnete Training zählt nicht mit – sonst würde
+// ein gerade gesicherter Eintrag den Hinweis für heute schon verändern.
+export async function progressHints(exercises, exceptWorkoutId, today) {
+  const { workouts, workout_entries } = await store.getAllMany(['workouts', 'workout_entries']);
+  const { progress_confirmations } = await getSettings();
+  return new Map(exercises.map((ex) => {
+    const history = entriesOf(ex.id, exceptWorkoutId, workouts, workout_entries).reverse();
+    return [ex.id, progressHint(ex, history, progress_confirmations, today)];
+  }));
+}
+
+// Hinweis wegtippen: den damals neuesten Eintrag merken (Migration 6).
+// Danach zählen nur neuere Einträge.
+export async function dismissHint(exerciseId, exceptWorkoutId) {
+  const { workouts, workout_entries } = await store.getAllMany(['workouts', 'workout_entries']);
+  const latest = entriesOf(exerciseId, exceptWorkoutId, workouts, workout_entries)[0];
+  if (latest) await updateExercise(exerciseId, { hint_dismissed_entry_id: latest.id });
+}
+
+
+// ---------------------------------------------------------------------
+// Einstellungen (Phase 5)
+// ---------------------------------------------------------------------
+
+const DEFAULT_SETTINGS = { progress_confirmations: 1 };
+
+// Eigene Einstellungen (oder Standardwerte, solange es keine Zeile gibt)
+export async function getSettings() {
+  const [row] = await all('settings');
+  return { ...DEFAULT_SETTINGS, ...row };
+}
+
+// "Zeit zu steigern" nach 1× oder 2× in Folge
+export async function setProgressConfirmations(n) {
+  const [row] = await all('settings');
+  if (row) return save(update('settings', row, { user_id: row.user_id }, { progress_confirmations: n }));
+
+  // Noch keine Zeile auf dem Gerät (z. B. ein neu angelegtes Konto).
+  // Ausnahme von der Regel oben: user_id muss hier mit, weil sie der
+  // Schlüssel der Tabelle ist. RLS lässt trotzdem nur die eigene ID zu.
+  // Gibt es die Zeile auf dem Server doch schon, wird das Anlegen
+  // übersprungen (ignoreDuplicates) – darum zusätzlich ein "update".
+  const user_id = await store.getMeta('userId');
+  const created = insert('settings', { user_id, progress_confirmations: n });
+  const at = created.changes[0].put.changed_at;
+  await save(created, {
+    changes: [],
+    ops: [{ kind: 'update', table: 'settings', match: { user_id }, fields: { progress_confirmations: n }, at }],
+  });
 }
