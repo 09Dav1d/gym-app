@@ -4,8 +4,28 @@
     {
       "name": "gym-app",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "5173", "--bind", "127.0.0.1", "-d", "app"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5173",
+        "--bind",
+        "127.0.0.1",
+        "-d",
+        "app"
+      ],
       "port": 5173
+    },
+    {
+      "name": "widget-preview",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5180",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 5180
     }
   ]
 }

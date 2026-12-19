@@ -6,6 +6,7 @@ import { esc, icon, toast, BOX_COLORS } from '../ui.js';
 import { renderPlan } from './plan.js';
 import { renderTraining } from './training.js';
 import { renderOverview } from './overview.js';
+import { renderWidgetSetup } from './widget.js';
 import { status, forget } from '../sync.js';
 import * as db from '../data.js';
 
@@ -21,11 +22,15 @@ export function renderTabs(root, user) {
   // Der erste Teil ist der Tab, der Rest die Unterseite darin.
   const [id, ...rest] = location.hash.replace(/^#\/?/, '').split('/').map(safeDecode);
   const active = TABS.find((t) => t.id === id) ?? TABS[0];
+  // Unterseite "Einstellungen → Widget" (Phase 7)
+  const widgetPage = active.id === 'einstellungen' && rest[0] === 'widget';
+  const settingsPage = active.id === 'einstellungen' && !widgetPage;
+  const ownPage = OWN_PAGES.includes(active.id) || widgetPage;
 
   root.innerHTML = `
     <main class="page" id="page">
-      ${OWN_PAGES.includes(active.id) ? '' : `<h1 class="large-title">${esc(active.title)}</h1>`}
-      ${active.id === 'einstellungen' ? settingsContent(user) : ''}
+      ${ownPage ? '' : `<h1 class="large-title">${esc(active.title)}</h1>`}
+      ${settingsPage ? settingsContent(user) : ''}
     </main>
 
     <!-- Hinweis, solange Änderungen nur auf dem iPhone liegen -->
@@ -45,9 +50,10 @@ export function renderTabs(root, user) {
   if (active.id === 'plan') renderPlan(root.querySelector('#page'), rest);
   if (active.id === 'training') renderTraining(root.querySelector('#page'), rest);
   if (active.id === 'uebersicht') renderOverview(root.querySelector('#page'));
+  if (widgetPage) renderWidgetSetup(root.querySelector('#page'));
 
   showSyncStatus(status);
-  if (active.id === 'einstellungen') {
+  if (settingsPage) {
     setupProgressSetting(root);
     setupBoxColor(root);
   }
@@ -114,6 +120,11 @@ function settingsContent(user) {
     </div>
     <p class="footnote left">Gym-Tage in der Übersicht.</p>
 
+    <p class="section-title">Widget</p>
+    <div class="group">
+      <a class="row row-link" href="#/einstellungen/widget"><span class="row-title">Widget einrichten</span>${icon('chevron')}</a>
+    </div>
+
     <p class="section-title">Konto</p>
     <div class="group">
       <div class="row">
@@ -126,7 +137,7 @@ function settingsContent(user) {
       <button class="row row-button destructive" id="logout" type="button">Abmelden</button>
     </div>
 
-    <p class="footnote">Gym · Version 0.5.0 (Phase 6)</p>`;
+    <p class="footnote">Gym · Version 0.6.0 (Phase 7)</p>`;
 }
 
 // Umschalter "Zeit zu steigern zeigen": 1× oder 2× in Folge (Phase 5).

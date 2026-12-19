@@ -52,7 +52,7 @@ app/
    ├─ sync.js              Abgleich mit Supabase: hochladen, herunterladen, Status (Phase 4)
    ├─ progress.js          Steigerungs-Hinweise: reine Rechen-Logik, ohne Speicher/Oberfläche (Phase 5)
    ├─ sortable.js          Sortieren per Ziehen am Griff ≡ (Pointer Events, ohne Bibliothek)
-   └─ views/               login.js, tabs.js, plan.js, training.js, common.js (gemeinsame Bausteine)
+   └─ views/               login.js, tabs.js, plan.js, training.js, overview.js (Phase 6), widget.js (Phase 7), common.js (gemeinsame Bausteine)
 ```
 
 ### Offline-first (Phase 4, 18.12.2026) ✅
@@ -92,7 +92,8 @@ app/
 - Jede Person sieht **nur ihre eigenen Daten** (RLS über `user_id`) ✅ (F-Teilen: komplett getrennt).
 - **Einzige Ausnahme – gemeinsamer Häufigkeits-Überblick (A10) ✅:** Geteilt werden **nur die Gym-Tage** (Datum), nie Gewichte, Übungen oder Plan. Sichtbar nur, wenn **beide** Personen das Teilen eingeschaltet haben; jede kann es jederzeit ausschalten. Partner wird **per E-Mail-Adresse** gewählt ✅ (eine SQL-Funktion sucht die passende Konto-ID, ohne eine Kontenliste preiszugeben). Umsetzung 🟡: Tabelle `day_shares(owner_id, viewer_id)` + SQL-Funktion, die nur Datumswerte zurückgibt und nur bei gegenseitiger Freigabe.
 - In der App steht nur der **öffentliche** Supabase-Key. Schutz der Daten über **Row Level Security (RLS)**: jede Zeile gehört einem Benutzer (`user_id`), Policies erlauben nur Zugriff auf eigene Zeilen.
-- **Widget-Zugang** 🟡: Das Widget soll sich nicht mit dem Passwort anmelden. Vorschlag: eine SQL-Funktion `widget_data(token)`, die mit einem geheimen, zufälligen Token **nur** Trainingstage und Plan-Tage zurückgibt – keine Gewichte, kein Schreibzugriff. Token liegt nur im Scriptable-Skript auf dem iPhone (Keychain). Bei aktiver gegenseitiger Freigabe liefert sie zusätzlich die Gym-Tage der anderen Person (für die Zwei-Farben-Ansicht im Widget).
+- **Widget-Zugang ✅ (Migration 8, 19.12.2026):** Das Widget meldet sich nicht mit dem Passwort an. In der App (Einstellungen → Widget) erstellt `create_widget_token()` einen **Widget-Code** (`gym_` + 64 Hex-Zeichen aus zwei UUIDs = 244 Zufalls-Bits). Gespeichert wird nur der **sha256-Hash** in `private.widget_tokens` (Schema nicht über die API erreichbar, RLS an, keine Rechte für anon/authenticated). Der Code wird **einmal** angezeigt; im Widget liegt er nur im **Keychain**. `widget_data(p_token, p_year)` (security definer, auch für `anon`) gibt bei gültigem Code **nur** `{color, days[]}` zurück – keine Gewichte, kein Schreibzugriff –, sonst `null`. Neuer Code ersetzt den alten, `delete_widget_token()` schaltet das Widget ab. 15 Sicherheitstests (zurückgerollt) + Test über HTTP bestanden. Später (A10): Gym-Tage der anderen Person bei gegenseitiger Freigabe ergänzen.
+- **Widget-Skript** (`widget/gym-widget.js`, Scriptable): ruft `/rest/v1/rpc/widget_data` nur mit dem publishable Key in der Kopfzeile `apikey` auf (neue Schlüssel sind keine JWTs → nicht als `Authorization: Bearer`). Letzter Stand wird in `FileManager.local()` zwischengespeichert (ohne Empfang). Kästchen werden als Bild gezeichnet (DrawContext); ein Bild behält seine Farben beim Wechsel hell/dunkel → je Farbe ein Ton, der auf beiden Hintergründen ≈ 3:1 Kontrast zum leeren Kästchen hat. Sperrbildschirm: Weiß mit Transparenz (iOS färbt selbst). Vorschau ohne iPhone: `tools/widget-preview.html` (Server `widget-preview` in `.claude/launch.json`, Port 5180).
 - Vor dem Online-Stellen: Supabase-Advisors + `/security-review`.
 
 ## Datenbank ✅ (eingespielt 18.12.2026)
@@ -131,6 +132,7 @@ Jede Tabelle: `id`, `user_id` (→ `auth.users`), `created_at`, RLS an. Seit Mig
 - **Sicherheit:** 3× WARN „Signed-In Users Can Execute SECURITY DEFINER Function“ – **beabsichtigt**: die drei Funktionen oben müssen für angemeldete Personen aufrufbar sein und geben nur das Nötigste zurück. Bewusst akzeptiert.
 - Bekannte kleine Lücke (akzeptiert): `share_gym_days` verrät per `true/false`, ob es ein Konto zu einer E-Mail gibt – bei 2 Konten im geschlossenen Kreis unkritisch.
 - **Performance:** nur INFO „Unused Index“ – normal, weil die Datenbank noch leer ist.
+- **19.12.2026 (nach Migration 8):** neu und **beabsichtigt**: WARN „anon kann SECURITY-DEFINER-Funktion ausführen“ für `widget_data` (das Widget ist nicht angemeldet; ohne gültigen Code nur `null`), WARN „authenticated …“ für `create_widget_token`, `delete_widget_token`, `widget_token_created_at`, `widget_data`, INFO „RLS ohne Policy“ für `private.widget_tokens` (Zugriff absichtlich nur über die Funktionen).
 - **19.12.2026 (nach Migration 7):** keine neuen Hinweise (nur die bekannten 3 beabsichtigten WARN + Leaked Password Protection).
 - **19.12.2026 (nach Migration 6):** keine neuen Hinweise (gleiche 3 beabsichtigten WARN + Leaked Password Protection; Performance nur INFO „Unused Index“).
 - **18.12.2026 (nach Migration 5):** keine neuen Hinweise durch die Migration. Zusätzlich gemeldet: WARN „Leaked Password Protection Disabled“ (Auth-Einstellung, nicht DB) → in Phase 9 prüfen (evtl. nur im bezahlten Plan verfügbar).

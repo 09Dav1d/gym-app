@@ -177,6 +177,7 @@ body::before {
 .row-button { justify-content: center; color: var(--accent); cursor: pointer; }
 .row-button.destructive { color: var(--destructive); }
 .row-button:active { background: var(--separator); }
+.row-button:disabled { color: var(--text-2); cursor: default; }
 
 /* ---------- Buttons ---------- */
 
@@ -907,3 +908,25 @@ body:has(.sync-status:not([hidden])) .page {
 }
 /* Gewählt: Ring mit kleinem Abstand (wie Apples Farbauswahl) */
 .swatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--swatch); }
+
+/* =====================================================================
+   Phase 7: Einstellungen → Widget
+   ===================================================================== */
+
+.footnote.intro { margin: 0 16px 8px; }
+.row-button.strong { font-weight: 600; }
+
+/* Der Widget-Code: lang, deshalb klein und umbrechend */
+.code-row { padding-top: 10px; padding-bottom: 10px; }
+.widget-code {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 18px;
+  word-break: break-all;
+  -webkit-user-select: all;
+  user-select: all;               /* einmal tippen markiert den ganzen Code */
+}
+
+/* Anleitung "Widget hinzufügen" */
+.steps { padding: 4px 16px; }
+.steps p { margin: 10px 0; font-size: 15px; line-height: 21px; }

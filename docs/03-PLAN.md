@@ -48,8 +48,12 @@
 - **19.12.2026:** F-Heatmap geklärt (Gym-Tag = Tag mit Training, Kalenderjahr/Kalendermonat mit Blättern, Farbe wählbar, Standard Blau). Neu: **A13 Kraftsteigerungs-Diagramm** (Gewicht pro Übung) und **A14 Farbwahl**. Gemeinsame Ansicht (A10) **verschoben**, bis die zweite Person ein Konto hat.
 - **19.12.2026:** **Phase 6 gebaut (v0.5.0, `gym-v12`):** Migration 7 (`settings.box_color`) eingespielt, Advisors ohne neue Hinweise. Neu `js/views/overview.js`: Umschalter Monat | Jahr (gespeichert in `view_mode`), Jahr = 12 kleine Monatskalender (Monat antippen → Monatsansicht), Monat = großer Kalender mit Tageszahlen, ‹ › blättern (vom ersten Training bis heute), heute mit Ring, Zukunft blass. Darunter „Kraftsteigerung“: Übung wählen (iPhone-Auswahlrad, archivierte unter „Archiviert“), aktuelles Gewicht groß + Veränderung seit dem ersten Training, Liniendiagramm (SVG), Finger drauflegen → Gewicht, Datum, Sätze × Wdh. des Punkts. Einstellungen: 8 Farbkreise „Farbe der Kästchen“. Farben nachgerechnet: Grün/Türkis/Orange im Hellmodus dunkler (Kontrast ≥ 3:1). 🧠 Übung 6 in `06-SQL-UEBUNGEN.md`.
 - **19.12.2026:** Phase 6 im Browser getestet (Nutzer hat sich angemeldet; 375×812, hell/dunkel): 22 Gym-Tage 2026 = Nov 14 + Dez 8 ✅, Blättern + Grenzen ✅, Monat antippen ✅, Diagramm Kniebeugen 70 → 80 kg (+10 kg) ✅, Antippen im Diagramm ✅, Farbe Grün → in Supabase ✅ → wieder Blau. Fix: Monatsnamen in der Jahresansicht standen unterschiedlich hoch (Knopf zentriert senkrecht). Die Ansicht steht auf „Monat“ (vom Nutzer beim Testen gewählt).
+- **19.12.2026:** v0.5.0 gepusht und auf GitHub Pages online (`gym-v12` geprüft).
 - **Offen (Nutzer):** v0.5.0 auf dem iPhone ansehen (Übersicht, Diagramm mit dem Finger, Farbwahl). SQL-Übungen 1–6.
-- **Nächster Schritt:** Phase 7 (Widget) – vorher F-Widget klären. Aufwand **hoch**. Gemeinsame Ansicht (A10) kommt, sobald die zweite Person ein Konto hat.
+- **19.12.2026:** Nutzer: v0.5.0 läuft auf dem iPhone ✅.
+- **19.12.2026:** F-Widget geklärt (alle Größen, Ansicht nach Größe, Sperrbildschirm rechteckig, Antippen ohne Aktion). **Phase 7 gebaut (v0.6.0, `gym-v13`):** Migration 8 (Widget-Code, nur Hash gespeichert; `widget_data` liefert nur Gym-Tage + Farbe) eingespielt, 15 Sicherheitstests (zurückgerollt) + HTTP-Test mit publishable Key bestanden, Advisors: nur beabsichtigte neue Warnungen. Neu `widget/gym-widget.js` (Scriptable) und `tools/widget-preview.html` (Vorschau aller Größen hell/dunkel im Browser). App: Einstellungen → „Widget einrichten“ (`js/views/widget.js`). Im Browser getestet: Code erstellen → Widget-Abfrage liefert 22 Tage → Code löschen → `null`; kein Code mehr in der DB.
+- **Offen (Nutzer):** Nach dem Push: Widget auf dem iPhone einrichten (Einstellungen → Widget einrichten) und Rückmeldung geben – besonders Größe/Lesbarkeit der Kästchen und der Sperrbildschirm.
+- **Nächster Schritt:** Phase 8 (Erinnerungen) – vorher F-Erinnerung klären. Aufwand **mittel**. Gemeinsame Ansicht (A10) kommt, sobald die zweite Person ein Konto hat.
 
 ---
 
@@ -144,9 +148,12 @@
 ## Phase 7 – Widget (A7)
 **Aufwand:** hoch (sicherer Zugang) · **Tools:** Context7 (Scriptable), supabase-Plugin
 
-- [ ] SQL-Funktion `widget_data(token)` (nur lesend, nur Tage; bei gegenseitiger Freigabe auch Tage der anderen Person)
-- [ ] Scriptable-Skript: Kästchen zeichnen in gewünschter Widget-Größe – Monat oder Jahr, allein oder gemeinsam (zwei Farben)
-- [ ] Einrichtung auf deinem iPhone (Anleitung Schritt für Schritt)
+- [x] Widget-Fragen geklärt (F-Widget) – 19.12.
+- [x] Migration 8: Widget-Code (`private.widget_tokens`, nur Hash) + `widget_data(code, jahr)` (nur Gym-Tage + Farbe); 15 Sicherheitstests + HTTP-Test bestanden, Advisors geprüft
+- [x] Scriptable-Skript `widget/gym-widget.js`: klein = Monat, mittel/groß = Jahr, Sperrbildschirm rechteckig; offline letzter Stand; Vorschau `tools/widget-preview.html`
+- [x] App: Einstellungen → Widget (Anleitung, Skript kopieren, Code erstellen/kopieren/löschen) – im Browser getestet
+- [ ] Nutzer: Einrichtung auf dem iPhone (Scriptable, Skript, Code, Widgets) und prüfen, ob alles stimmt
+- [ ] **Später** (A10): bei gegenseitiger Freigabe auch Tage der anderen Person (zwei Farben)
 
 ## Phase 8 – Erinnerungen (A8)
 **Aufwand:** mittel · **Tools:** Context7 (Scriptable)
