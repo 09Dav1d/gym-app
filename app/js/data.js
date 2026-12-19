@@ -379,7 +379,7 @@ export async function dismissHint(exerciseId, exceptWorkoutId) {
 
 
 // ---------------------------------------------------------------------
-// Einstellungen (Phase 5 + 6)
+// Einstellungen (Phase 5, 6 + 8)
 // ---------------------------------------------------------------------
 
 const DEFAULT_SETTINGS = { progress_confirmations: 1, view_mode: 'year', box_color: 'blue' };
@@ -425,6 +425,15 @@ export function setViewMode(mode) {
 // Farbe der Kästchen (A14), Name einer Apple-Farbe – siehe BOX_COLORS in ui.js
 export function setBoxColor(color) {
   return setSettings({ box_color: color });
+}
+
+// Uhrzeit der Gym-Erinnerung (A8, Phase 8): "17:30" oder null = aus.
+// Die Datenbank speichert eine Uhrzeit als "17:30:00" – darum ":00" dran,
+// dann sehen lokale und heruntergeladene Zeile gleich aus.
+// Die Mitteilung selbst plant das Widget-Skript (Scriptable), siehe
+// widget/gym-widget.js → updateReminders.
+export function setReminderTime(time) {
+  return setSettings({ reminder_time: time ? `${time}:00` : null });
 }
 
 

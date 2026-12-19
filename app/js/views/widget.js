@@ -54,6 +54,12 @@ export async function renderWidgetSetup(page) {
       <p><strong>Sperrbildschirm:</strong> Sperrbildschirm gedrückt halten → Anpassen → Sperrbildschirm → Feld unter der Uhr antippen → Scriptable (rechteckig). Dann das Widget antippen → Script: Gym.</p>
     </div>
     <p class="footnote left">Das Widget aktualisiert sich von selbst, wann genau entscheidet iOS (meist alle 15–60 Minuten).</p>
+
+    <p class="section-title">5. Erinnerung (optional)</p>
+    <div class="group steps">
+      <p>In der Gym-App unter <strong>Einstellungen → Erinnerung</strong> einschalten und die Uhrzeit wählen. Dann das Skript „Gym“ in Scriptable <strong>einmal antippen</strong> und Mitteilungen erlauben.</p>
+      <p>Danach plant das Widget die Erinnerungen bei jedem Neuladen selbst (immer für die nächsten 14 Tage). Änderungen an Uhrzeit oder Plan kommen also mit dem nächsten Neuladen an.</p>
+    </div>
   `;
 
   setupScriptButton(page.querySelector('#copy-script'));
@@ -119,7 +125,7 @@ async function showCode(box) {
     </div>
     <p class="footnote left">${freshCode
       ? 'Kopieren, dann das Skript „Gym“ in Scriptable einmal antippen und den Code einfügen. Der Code wird nur jetzt angezeigt.'
-      : 'Der Code verbindet das Widget mit deinen Gym-Tagen. Das Widget sieht nur, an welchen Tagen du trainiert hast – keine Gewichte, keine Übungen.'}</p>`;
+      : 'Der Code verbindet das Widget mit deinen Gym-Tagen. Das Widget sieht nur, an welchen Tagen du trainiert hast, und für die Erinnerung Namen und Wochentage deiner Plan-Tage – keine Gewichte, keine Übungen.'}</p>`;
 
   box.querySelector('#copy-code')?.addEventListener('click', () => copy(freshCode, 'Code kopiert'));
 

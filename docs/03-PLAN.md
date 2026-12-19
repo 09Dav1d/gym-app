@@ -53,8 +53,11 @@
 - **19.12.2026:** Nutzer: v0.5.0 läuft auf dem iPhone ✅.
 - **19.12.2026:** F-Widget geklärt (alle Größen, Ansicht nach Größe, Sperrbildschirm rechteckig, Antippen ohne Aktion). **Phase 7 gebaut (v0.6.0, `gym-v13`):** Migration 8 (Widget-Code, nur Hash gespeichert; `widget_data` liefert nur Gym-Tage + Farbe) eingespielt, 15 Sicherheitstests (zurückgerollt) + HTTP-Test mit publishable Key bestanden, Advisors: nur beabsichtigte neue Warnungen. Neu `widget/gym-widget.js` (Scriptable) und `tools/widget-preview.html` (Vorschau aller Größen hell/dunkel im Browser). App: Einstellungen → „Widget einrichten“ (`js/views/widget.js`). Im Browser getestet: Code erstellen → Widget-Abfrage liefert 22 Tage → Code löschen → `null`; kein Code mehr in der DB.
 - **19.12.2026:** v0.6.0 online. Nutzer hat das Widget eingerichtet (mittel läuft, 22 Gym-Tage ✅), aber **Kästchen im mittleren Widget zu klein** (Jahr = 53 Spalten, ~5 pt). → **v0.6.1 (`gym-v14`):** mittel zeigt die **letzten 6 Monate** (Kästchen 10 pt), Widget lädt dafür auch das Vorjahr. In der Vorschau geprüft.
-- **Offen (Nutzer):** Nach dem Push: Skript in Scriptable durch die neue Version ersetzen (Einstellungen → Widget → Skript kopieren → in Scriptable alles ersetzen); dann prüfen (Einstellungen → Widget einrichten) und Rückmeldung geben – besonders Größe/Lesbarkeit der Kästchen und der Sperrbildschirm.
-- **Nächster Schritt:** Phase 8 (Erinnerungen) – vorher F-Erinnerung klären. Aufwand **mittel**. Gemeinsame Ansicht (A10) kommt, sobald die zweite Person ein Konto hat.
+- **19.12.2026:** v0.6.1 online, Nutzer hat das Skript ersetzt: **Widget passt in allen Größen** (auch Sperrbildschirm) ✅ – Phase 7 abgeschlossen (bis auf A10, später).
+- **19.12.2026:** F-Erinnerung geklärt (Uhrzeit in den Einstellungen, nur Plan-Tage, keine Steigerungs-Hinweise als Mitteilung, Text „Zeit fürs Gym! 💪 / Heute ist Push dran.“, mit Ton, entfällt nach Training). **Phase 8 gebaut (v0.7.0, `gym-v15`):** Migration 9 (`widget_reminders`) eingespielt – Test mit falschem Code → `null`, Daten-Form geprüft (lesend; Test mit echtem Code wurde nicht gemacht, weil er den Widget-Code des Nutzers ersetzt hätte), Advisors: nur beabsichtigte neue Warnungen. App: Einstellungen → Erinnerung (Schalter + Uhrzeit, `settings.reminder_time` im Abgleich). Widget-Skript plant bei jedem Neuladen Mitteilungen für 14 Tage, Menü in Scriptable zeigt die nächste Erinnerung + „Test-Mitteilung“. In der Widget-Vorschau getestet (Mitteilungs-Nachbau): Plan-Tage, „Pull oder Beine“, Jahreswechsel, schon trainiert → entfällt, Uhrzeit vorbei, aus, ungültiger Code; 8 Widget-Läufe → nur 6× geplant (Unverändertes bleibt).
+- **19.12.2026:** App-Einstellung im Browser mit dem Konto des Nutzers getestet (375×812): Schalter an → Uhrzeit-Zeile mit 17:00, Uhrzeit 18:30 → in Supabase `18:30:00` ✅, bleibt nach Neuladen ✅, ausschalten → Zeile weg, `null` in Supabase ✅. Ausgangszustand (aus) wiederhergestellt. v0.7.0 gepusht.
+- **Offen (Nutzer):** In der App Einstellungen → Widget → „Skript kopieren“ → in Scriptable alles ersetzen; Skript einmal antippen (Mitteilungen erlauben); „Test-Mitteilung“ ausprobieren; in der App Erinnerung einschalten + Uhrzeit wählen; an echten Plan-Tagen prüfen (kommt sie? entfällt sie nach einem Training?).
+- **Nächster Schritt:** Phase 8 auf dem iPhone prüfen, dann Phase 9. Gemeinsame Ansicht (A10) kommt, sobald die zweite Person ein Konto hat.
 
 ---
 
@@ -153,15 +156,20 @@
 - [x] Migration 8: Widget-Code (`private.widget_tokens`, nur Hash) + `widget_data(code, jahr)` (nur Gym-Tage + Farbe); 15 Sicherheitstests + HTTP-Test bestanden, Advisors geprüft
 - [x] Scriptable-Skript `widget/gym-widget.js`: klein = Monat, mittel = letzte 6 Monate (seit v0.6.1), groß = Jahr, Sperrbildschirm rechteckig; offline letzter Stand; Vorschau `tools/widget-preview.html`
 - [x] App: Einstellungen → Widget (Anleitung, Skript kopieren, Code erstellen/kopieren/löschen) – im Browser getestet
-- [ ] Nutzer: Einrichtung auf dem iPhone (Scriptable, Skript, Code, Widgets) und prüfen, ob alles stimmt
+- [x] Nutzer: auf dem iPhone eingerichtet und geprüft – alles passt (19.12.)
 - [ ] **Später** (A10): bei gegenseitiger Freigabe auch Tage der anderen Person (zwei Farben)
 
 ## Phase 8 – Erinnerungen (A8)
 **Aufwand:** mittel · **Tools:** Context7 (Scriptable)
 
-- [ ] Wöchentliche Mitteilungen pro Plan-Tag planen (`setWeeklyTrigger`)
-- [ ] Aktualisieren, wenn sich der Plan ändert
-- [ ] Auf dem iPhone testen, ob sie zuverlässig kommen
+- [x] F-Erinnerung geklärt – 19.12.
+- [x] Migration 9: `widget_reminders(code)` (nur Uhrzeit + Plan-Tag-Namen/Wochentage), Advisors geprüft
+- [x] App: Einstellungen → Erinnerung (Schalter + Uhrzeit, `settings.reminder_time`)
+- [x] Widget-Skript plant Mitteilungen einzeln für 14 Tage (statt `setWeeklyTrigger`, weil Tage mit Training wegfallen sollen)
+- [x] Aktualisieren, wenn sich Plan/Uhrzeit ändern (bei jedem Widget-Neuladen)
+- [x] In der Widget-Vorschau getestet (alle Sonderfälle)
+- [x] App-Einstellung im Browser mit Konto getestet – 19.12.
+- [ ] Nutzer: auf dem iPhone testen, ob sie zuverlässig kommen (auch: entfällt sie nach einem Training?)
 
 ## Phase 9 – Testen, Sicherheit, Feinschliff
 **Aufwand:** hoch · **Tools:** `/security-review`, `/code-review`, Supabase-Advisors, eingebauter Browser

@@ -7,6 +7,10 @@
 //   Groß            → ganzes Jahr als 12 kleine Monatskalender
 //   Sperrbildschirm → aktueller Monat (rechteckig)
 //
+// Außerdem (Phase 8, A8): Gym-Erinnerung als Mitteilung an Plan-Tagen.
+// Bei jedem Neuladen plant das Widget die Mitteilungen der nächsten 14 Tage
+// neu – ohne die Tage, an denen du schon trainiert hast.
+//
 // Einrichten (Anleitung auch in der App: Einstellungen → Widget):
 //   1. Dieses Skript in Scriptable einfügen, Name "Gym".
 //   2. In der Gym-App einen Widget-Code erstellen und kopieren.
@@ -17,7 +21,9 @@
 //   • Der Code liegt nur im Schlüsselbund (Keychain) dieses iPhones –
 //     nicht im Skript. Das Skript selbst enthält nichts Geheimes.
 //   • Mit dem Code liefert die Datenbank NUR die Daten deiner Gym-Tage und
-//     die Kästchen-Farbe (Funktion widget_data, Migration 8).
+//     die Kästchen-Farbe (Funktion widget_data, Migration 8) sowie
+//     Erinnerungs-Uhrzeit + Namen/Wochentage der Plan-Tage
+//     (Funktion widget_reminders, Migration 9).
 //   • Der Schlüssel unten ist der öffentliche "publishable key" – derselbe
 //     wie in der App. Er ist dafür gedacht, öffentlich zu sein.
 //
@@ -28,6 +34,11 @@ const SUPABASE_URL = 'https://cbskkulpekuflylprfkt.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_09oIO0osX11JuMUR8B_N_A_srbdOc9U';
 const KEYCHAIN_KEY = 'gym-widget-code';
 const CACHE_FILE = 'gym-widget-cache.json';
+
+// Erinnerungen (Phase 8)
+const REMINDER_PREFIX = 'gym-reminder-';    // + Datum, z. B. gym-reminder-2026-12-22
+const REMINDER_DAYS = 14;                   // so weit im Voraus planen
+const REMINDER_TITLE = 'Zeit fürs Gym! 💪';
 
 // Kästchen-Farben (Namen wie in der App, settings.box_color).
 // Ein gezeichnetes Bild behält seine Farbe, auch wenn das iPhone zwischen
@@ -61,7 +72,7 @@ const BACKGROUND = Color.dynamic(new Color('#ffffff'), new Color('#1c1c1e'));
 
 async function main() {
   if (config.runsInWidget) {
-    Script.setWidget(await buildWidget(config.widgetFamily));
+    Script.setWidget(await buildWidget(config.widgetFamily, true));
   } else {
     await appMenu();               // in Scriptable selbst gestartet
   }
@@ -78,14 +89,19 @@ async function appMenu() {
     const ok = await askCode();
     if (!ok) return;
   }
+  // Erinnerungen gleich hier planen: Beim ersten Mal fragt iOS dabei, ob
+  // Scriptable Mitteilungen schicken darf (im Widget ginge das nicht).
+  await syncReminders(await loadData(new Date().getFullYear()));
   for (;;) {
     const menu = new Alert();
     menu.title = 'Gym-Widget';
-    menu.message = 'Code ist gespeichert. Füge das Widget auf dem Home- oder Sperrbildschirm hinzu (Script: Gym).';
+    menu.message = 'Code ist gespeichert. Füge das Widget auf dem Home- oder Sperrbildschirm hinzu (Script: Gym).\n\n'
+      + await reminderStatus();
     menu.addAction('Vorschau: Klein (Monat)');
     menu.addAction('Vorschau: Mittel (6 Monate)');
     menu.addAction('Vorschau: Groß (Jahr)');
     menu.addAction('Vorschau: Sperrbildschirm');
+    menu.addAction('Test-Mitteilung (in 5 Sekunden)');
     menu.addAction('Neuen Code eingeben');
     menu.addDestructiveAction('Code von diesem iPhone entfernen');
     menu.addCancelAction('Fertig');
@@ -95,10 +111,12 @@ async function appMenu() {
     if (choice === 1) await (await buildWidget('medium')).presentMedium();
     if (choice === 2) await (await buildWidget('large')).presentLarge();
     if (choice === 3) await (await buildWidget('accessoryRectangular')).presentAccessoryRectangular();
-    if (choice === 4) await askCode();
-    if (choice === 5) {
+    if (choice === 4) await testNotification();
+    if (choice === 5) await askCode();
+    if (choice === 6) {
       Keychain.remove(KEYCHAIN_KEY);
       deleteCache();
+      await removeReminders();
       return;
     }
   }
@@ -151,13 +169,18 @@ async function message(title, text) {
 //   null                           → Code ungültig
 //   { color: 'blue', days: [...] } → alles gut
 // Kein Empfang → Fehler (throw)
-async function fetchData(code, year) {
-  const req = new Request(`${SUPABASE_URL}/rest/v1/rpc/widget_data`);
+function fetchData(code, year) {
+  return rpc('widget_data', { p_token: code, p_year: year });
+}
+
+// Ruft eine SQL-Funktion der Datenbank auf ("remote procedure call")
+async function rpc(name, body) {
+  const req = new Request(`${SUPABASE_URL}/rest/v1/rpc/${name}`);
   req.method = 'POST';
   // Neue Supabase-Schlüssel gehören NUR in die Kopfzeile "apikey"
   // (nicht als "Authorization: Bearer"). Die Anfrage läuft dann als "anon".
   req.headers = { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' };
-  req.body = JSON.stringify({ p_token: code, p_year: year });
+  req.body = JSON.stringify(body);
   req.timeoutInterval = 15;
   const json = await req.loadJSON();
   if (req.response.statusCode !== 200) throw new Error(`HTTP ${req.response.statusCode}`);
@@ -186,7 +209,7 @@ async function loadData(year) {
     if (!data || !before) return { state: 'invalid' };
     const days = [...before.days, ...data.days];
     fm.writeString(cachePath(), JSON.stringify({ year, color: data.color, days }));
-    return { state: 'ok', color: data.color, days: new Set(days) };
+    return { state: 'ok', code, color: data.color, days: new Set(days) };
   } catch {
     // Kein Empfang: letzten Stand zeigen (wenn er zum Jahr passt)
     if (fm.fileExists(cachePath())) {
@@ -202,9 +225,11 @@ async function loadData(year) {
 // Widget bauen
 // ---------------------------------------------------------------------
 
-async function buildWidget(family) {
+// reminders = true: danach auch die Erinnerungen neu planen
+async function buildWidget(family, reminders = false) {
   const now = new Date();
   const data = await loadData(now.getFullYear());
+  if (reminders) await syncReminders(data);
   const lock = family === 'accessoryRectangular' || family === 'accessoryInline' || family === 'accessoryCircular';
 
   const w = new ListWidget();
@@ -332,6 +357,124 @@ function addImage(w, image) {
   const img = row.addImage(image);
   img.resizable = true;
   row.addSpacer();
+}
+
+
+// ---------------------------------------------------------------------
+// Erinnerungen (Phase 8, A8)
+// ---------------------------------------------------------------------
+// Warum nicht einfach "jeden Dienstag 17:00" (setWeeklyTrigger)?
+// Weil die Erinnerung wegfallen soll, wenn du an dem Tag schon trainiert
+// hast (Entscheidung 19.12.). Eine wöchentliche Wiederholung kann iOS nicht
+// für einen einzelnen Tag aussetzen. Darum plant das Widget jede Erinnerung
+// einzeln mit festem Datum – immer für die nächsten 14 Tage. Lädt das
+// Widget mal länger nicht, kommen die schon geplanten trotzdem.
+//
+// Jede Erinnerung hat eine Kennung mit Datum ("gym-reminder-2026-12-22").
+// Daran erkennt das Skript seine eigenen Mitteilungen wieder und kann sie
+// gezielt ändern oder löschen.
+
+// Nach dem Laden der Gym-Tage: Erinnerungen an den Stand anpassen
+async function syncReminders(data) {
+  try {
+    if (data.state === 'nocode' || data.state === 'invalid') {
+      await removeReminders();                  // kein gültiger Code → keine Erinnerungen
+      return;
+    }
+    if (data.state !== 'ok') return;            // kein Empfang → geplante bleiben, wie sie sind
+    const info = await rpc('widget_reminders', { p_token: data.code });
+    if (!info) return removeReminders();
+    await scheduleReminders(plannedReminders(info, data.days, new Date()));
+  } catch (e) {
+    console.log(`Erinnerungen nicht aktualisiert: ${e}`);   // Widget trotzdem zeigen
+  }
+}
+
+// Welche Erinnerungen soll es geben? info = Antwort von widget_reminders:
+//   { time: "17:30" | null, plan: [{ name: "Push", weekdays: [1, 4] }, …] }
+function plannedReminders(info, gymDays, now) {
+  if (!info.time) return [];                    // Erinnerung in der App ausgeschaltet
+  const [hour, minute] = info.time.split(':').map(Number);
+  const result = [];
+  for (let i = 0; i < REMINDER_DAYS; i++) {
+    // new Date rechnet Monatsenden und Sommer-/Winterzeit selbst richtig
+    const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, hour, minute);
+    if (at <= now) continue;                    // heute schon vorbei
+    const weekday = (at.getDay() + 6) % 7 + 1;  // JavaScript: 0 = So → ISO wie in der DB: 1 = Mo … 7 = So
+    const names = info.plan.filter((d) => d.weekdays.includes(weekday)).map((d) => d.name);
+    if (!names.length) continue;                // kein Plan-Tag
+    const day = isoOf(at);
+    if (gymDays.has(day)) continue;             // schon trainiert
+    result.push({ id: REMINDER_PREFIX + day, date: at, body: `Heute ist ${joinNames(names)} dran.` });
+  }
+  return result;
+}
+
+// ["Push"] → "Push", ["Push", "Pull"] → "Push oder Pull", 3 → "A, B oder C"
+function joinNames(names) {
+  return names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} oder ${names[names.length - 1]}`;
+}
+
+// Nur die eigenen Mitteilungen (andere Scriptable-Skripte nicht anfassen)
+async function pendingReminders() {
+  return (await Notification.allPending()).filter((n) => n.identifier?.startsWith(REMINDER_PREFIX));
+}
+
+// Geplante Mitteilungen an die Wunschliste anpassen:
+//   nicht mehr gewünscht → löschen, neu oder geändert → (neu) planen,
+//   unverändert → in Ruhe lassen.
+async function scheduleReminders(wanted) {
+  const pending = await pendingReminders();
+  const wantedIds = new Set(wanted.map((w) => w.id));
+  const stale = pending.map((n) => n.identifier).filter((id) => !wantedIds.has(id));
+  if (stale.length) await Notification.removePending(stale);
+
+  const byId = new Map(pending.map((n) => [n.identifier, n]));
+  for (const w of wanted) {
+    const old = byId.get(w.id);
+    if (old && old.body === w.body && old.nextTriggerDate?.getTime() === w.date.getTime()) continue;
+    const n = new Notification();
+    n.identifier = w.id;                        // gleiche Kennung = ersetzt die alte
+    n.threadIdentifier = 'gym-reminder';        // in der Mitteilungszentrale gruppiert
+    n.title = REMINDER_TITLE;
+    n.body = w.body;
+    n.sound = 'default';
+    n.setTriggerDate(w.date);
+    await n.schedule();
+  }
+}
+
+async function removeReminders() {
+  const ids = (await pendingReminders()).map((n) => n.identifier);
+  if (ids.length) await Notification.removePending(ids);
+}
+
+// Text fürs Menü: "Nächste Erinnerung: Di, 22.12. um 17:00 (3 geplant)"
+async function reminderStatus() {
+  const pending = (await pendingReminders())
+    .filter((n) => n.nextTriggerDate)
+    .sort((a, b) => a.nextTriggerDate - b.nextTriggerDate);
+  if (!pending.length) {
+    return 'Erinnerung: keine geplant. Einschalten in der Gym-App unter Einstellungen → Erinnerung (Plan-Tage brauchen Wochentage).';
+  }
+  const d = pending[0].nextTriggerDate;
+  const when = d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' });
+  const time = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  return `Nächste Erinnerung: ${when} um ${time} (${pending.length} geplant, nächste 14 Tage).`;
+}
+
+// Zum Ausprobieren: kommt die Mitteilung an? (Mitteilungen erlaubt? Ton?)
+// Nach dem Antippen Scriptable schließen oder den Bildschirm sperren –
+// solange Scriptable offen ist, zeigt iOS das Banner oft nicht.
+async function testNotification() {
+  const n = new Notification();
+  n.identifier = 'gym-test';
+  n.title = REMINDER_TITLE;
+  n.body = 'Test: So sieht deine Gym-Erinnerung aus.';
+  n.sound = 'default';
+  n.setTriggerDate(new Date(Date.now() + 5000));
+  await n.schedule();
+  await message('Test geplant', 'Jetzt Scriptable schließen oder das iPhone sperren – in 5 Sekunden kommt die Mitteilung.');
 }
 
 

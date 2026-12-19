@@ -56,6 +56,7 @@ export function renderTabs(root, user) {
   if (settingsPage) {
     setupProgressSetting(root);
     setupBoxColor(root);
+    setupReminder(root);
   }
 
   const logout = root.querySelector('#logout');
@@ -120,6 +121,19 @@ function settingsContent(user) {
     </div>
     <p class="footnote left">Gym-Tage in der Übersicht.</p>
 
+    <p class="section-title">Erinnerung</p>
+    <div class="group">
+      <label class="row switch-row">
+        <span class="row-title">Gym-Erinnerung</span>
+        <input type="checkbox" class="switch" id="reminder-on" role="switch">
+      </label>
+      <label class="row" id="reminder-time-row" hidden>
+        <span class="row-label">Uhrzeit</span>
+        <input type="time" id="reminder-time" value="${DEFAULT_REMINDER}">
+      </label>
+    </div>
+    <p class="footnote left">Mitteilung an deinen Plan-Tagen zur gewählten Uhrzeit – nicht, wenn du an dem Tag schon trainiert hast. Kommt über das Widget (Scriptable), es muss also eingerichtet sein.</p>
+
     <p class="section-title">Widget</p>
     <div class="group">
       <a class="row row-link" href="#/einstellungen/widget"><span class="row-title">Widget einrichten</span>${icon('chevron')}</a>
@@ -137,7 +151,7 @@ function settingsContent(user) {
       <button class="row row-button destructive" id="logout" type="button">Abmelden</button>
     </div>
 
-    <p class="footnote">Gym · Version 0.6.1 (Phase 7)</p>`;
+    <p class="footnote">Gym · Version 0.7.0 (Phase 8)</p>`;
 }
 
 // Umschalter "Zeit zu steigern zeigen": 1× oder 2× in Folge (Phase 5).
@@ -184,6 +198,43 @@ async function setupBoxColor(root) {
       toast('Speichern hat nicht geklappt.');
       mark((await db.getSettings()).box_color);
     }
+  });
+}
+
+// Gym-Erinnerung (A8, Phase 8): Schalter + Uhrzeit.
+// Gespeichert wird nur die Uhrzeit (settings.reminder_time); leer = aus.
+// Beim Einschalten steht erst DEFAULT_REMINDER da – änderbar über das Feld.
+const DEFAULT_REMINDER = '17:00';
+
+async function setupReminder(root) {
+  const toggle = root.querySelector('#reminder-on');
+  const timeRow = root.querySelector('#reminder-time-row');
+  const input = root.querySelector('#reminder-time');
+
+  const show = (time) => {                         // time = "17:30" oder null
+    toggle.checked = Boolean(time);
+    timeRow.hidden = !time;
+    if (time) input.value = time;
+  };
+  // Aus der Datenbank kommt "17:30:00" → nur Stunden und Minuten zeigen
+  const current = async () => (await db.getSettings()).reminder_time?.slice(0, 5) ?? null;
+  const saveTime = async (time) => {
+    show(time);
+    try {
+      await db.setReminderTime(time);
+    } catch (err) {
+      toast('Speichern hat nicht geklappt.');
+      show(await current());
+    }
+  };
+
+  show(await current());
+  toggle.addEventListener('change', () => saveTime(toggle.checked ? input.value || DEFAULT_REMINDER : null));
+  // "change" kommt auf dem iPhone, sobald das Uhrzeit-Rad geschlossen wird.
+  // Leeres Feld (z. B. gelöscht) → vorige Uhrzeit behalten.
+  input.addEventListener('change', async () => {
+    if (input.value) saveTime(input.value);
+    else show(await current());
   });
 }
 
