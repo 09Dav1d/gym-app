@@ -604,6 +604,10 @@ a:focus-visible, button:focus-visible {
 .has-hint { flex-wrap: wrap; row-gap: 0; }             /* Knopf rutscht in eine 2. Zeile */
 .has-hint > .icon, .has-hint > .row-value { position: relative; pointer-events: none; }
 .has-hint .row-text { padding-bottom: 2px; }
+/* Feste, ganzzahlige Zeilenhöhen: Mit "normal" wäre die Zeile z. B. 67,6 px
+   hoch. Alle Zeilen darunter lägen dann auf halben Pixeln, und iOS lässt
+   dort die 0,5-px-Trennlinien weg (Rückmeldung vom iPhone, v0.4.0). */
+.has-hint .row-title, .has-hint > .row-value { line-height: 22px; }
 /* ganze Breite = erzwingt die 2. Zeile; unter den Namen eingerückt
    (Häkchen-Spalte 22 px + Abstand 12 px − 4 px) */
 .hint-line { flex: 0 0 100%; padding: 0 0 10px 30px; min-width: 0; }
@@ -620,6 +624,7 @@ a:focus-visible, button:focus-visible {
   font: inherit;
   font-size: 13px;
   font-weight: 600;
+  line-height: 18px;               /* ganzzahlig, siehe oben; nach "font", das sie sonst zurücksetzt */
   cursor: pointer;
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 14%, transparent);

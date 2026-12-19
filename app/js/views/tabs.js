@@ -122,7 +122,7 @@ function settingsContent(user) {
       <button class="row row-button destructive" id="logout" type="button">Abmelden</button>
     </div>
 
-    <p class="footnote">Gym · Version 0.4.0 (Phase 5)</p>`;
+    <p class="footnote">Gym · Version 0.4.1 (Phase 5)</p>`;
 }
 
 // Umschalter "Zeit zu steigern zeigen": 1× oder 2× in Folge (Phase 5).
