@@ -121,8 +121,7 @@ function settingsContent(user) {
     <div class="group">
       <div class="swatches" id="box-color" role="radiogroup" aria-label="Farbe der Kästchen">
         ${BOX_COLORS.map((c) => `
-          <button type="button" class="swatch" role="radio" data-color="${c.id}"
-                  style="--swatch: var(--box-${c.id})" aria-label="${esc(c.name)}" aria-checked="false"></button>`).join('')}
+          <button type="button" class="swatch" role="radio" data-color="${c.id}" aria-label="${esc(c.name)}" aria-checked="false"></button>`).join('')}
       </div>
     </div>
     <p class="footnote left">Gym-Tage in der Übersicht.</p>
@@ -166,7 +165,7 @@ function settingsContent(user) {
       <button class="row row-button destructive" id="logout" type="button">Abmelden</button>
     </div>
 
-    <p class="footnote">Gym · Version 0.8.0 (Gemeinsame Übersicht)</p>`;
+    <p class="footnote">Gym · Version 0.8.1 (Sicherheit: eigene Bibliothek + CSP)</p>`;
 }
 
 // Umschalter "Zeit zu steigern zeigen": 1× oder 2× in Folge (Phase 5).

@@ -7,7 +7,7 @@
 // WICHTIG: Bei jeder Änderung an App-Dateien VERSION erhöhen, damit
 // iPhones die neue Version laden.
 
-const VERSION = 'gym-v17';
+const VERSION = 'gym-v18';
 
 // Die "App-Hülle": alles, was zum Starten nötig ist
 const APP_SHELL = [
@@ -18,6 +18,7 @@ const APP_SHELL = [
   './js/app.js',
   './js/config.js',
   './js/supabase.js',
+  './vendor/supabase-js-2.120.1.js',
   './js/ui.js',
   './js/data.js',
   './js/store.js',
@@ -68,16 +69,15 @@ self.addEventListener('fetch', (event) => {
   // mit ihrem eigenen Speicher (js/store.js) und gleicht später ab (js/sync.js).
   if (url.hostname.endsWith('.supabase.co')) return;
 
-  // Eigene Dateien + Bibliothek vom CDN:
+  // Nur eigene Dateien (seit gym-v18 liegt auch supabase-js in app/vendor/):
   // "stale-while-revalidate" = sofort aus dem Cache antworten (schnell,
   // offline-fähig) und parallel die neueste Version für das nächste Mal holen.
   const sameOrigin = url.origin === self.location.origin;
-  const isLibrary = url.hostname === 'cdn.jsdelivr.net';
-  if (!sameOrigin && !isLibrary) return;
+  if (!sameOrigin) return;
 
   event.respondWith(
     caches.open(VERSION).then(async (cache) => {
-      const cached = await cache.match(req, { ignoreSearch: sameOrigin });
+      const cached = await cache.match(req, { ignoreSearch: true });
       const network = fetch(req)
         .then((res) => {
           if (res.ok) cache.put(req, res.clone());

@@ -933,6 +933,16 @@ div.mini:active { opacity: 1; }
   background: var(--swatch);
   cursor: pointer;
 }
+/* Farbe jedes Kreises über data-color (statt style="…" im HTML –
+   die Content-Security-Policy erlaubt keine Inline-Styles) */
+.swatch[data-color="blue"]   { --swatch: var(--box-blue); }
+.swatch[data-color="green"]  { --swatch: var(--box-green); }
+.swatch[data-color="teal"]   { --swatch: var(--box-teal); }
+.swatch[data-color="indigo"] { --swatch: var(--box-indigo); }
+.swatch[data-color="purple"] { --swatch: var(--box-purple); }
+.swatch[data-color="pink"]   { --swatch: var(--box-pink); }
+.swatch[data-color="red"]    { --swatch: var(--box-red); }
+.swatch[data-color="orange"] { --swatch: var(--box-orange); }
 /* Gewählt: Ring mit kleinem Abstand (wie Apples Farbauswahl) */
 .swatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--swatch); }
 

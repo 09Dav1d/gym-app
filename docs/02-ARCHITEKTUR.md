@@ -45,7 +45,7 @@ app/
 └─ js/
    ├─ app.js               Start, Login-Weiche, Hash-Router (#/plan …)
    ├─ config.js            Supabase-URL + publishable Key (öffentlich, ok)
-   ├─ supabase.js          supabase-js 2.120.1 vom CDN jsDelivr (fest gepinnt)
+   ├─ supabase.js          Verbindung; nutzt app/vendor/supabase-js-2.120.1.js (eigene Kopie, seit gym-v18)
    ├─ ui.js                esc() gegen XSS, SVG-Icons, toast(), errorText(), href()
    ├─ data.js              alle Daten-Funktionen (Plan, Übungen, Trainings) – nur lokal (Phase 4)
    ├─ store.js             lokaler Speicher: IndexedDB + Warteschlange (outbox) (Phase 4)
@@ -134,6 +134,8 @@ Jede Tabelle: `id`, `user_id` (→ `auth.users`), `created_at`, RLS an. Seit Mig
 - **Sicherheit:** 3× WARN „Signed-In Users Can Execute SECURITY DEFINER Function“ – **beabsichtigt**: die drei Funktionen oben müssen für angemeldete Personen aufrufbar sein und geben nur das Nötigste zurück. Bewusst akzeptiert.
 - Bekannte kleine Lücke (akzeptiert): `share_gym_days` verrät per `true/false`, ob es ein Konto zu einer E-Mail gibt – bei 2 Konten im geschlossenen Kreis unkritisch.
 - **Performance:** nur INFO „Unused Index“ – normal, weil die Datenbank noch leer ist.
+- **20.12.2026 (Sicherheits-Review Phase 9):** Advisors unverändert (nur die beabsichtigten WARN/INFO oben). „Leaked Password Protection“ gibt es laut Supabase-Doku **nur im Pro-Plan** → im Free-Plan nicht einschaltbar, bewusst akzeptiert (Ausgleich: lange, nirgends sonst benutzte Passwörter). Live geprüft: RLS auf allen 8 Tabellen, `anon` hat auf keine Tabelle Rechte, Schema `private` für `anon`/`authenticated` nicht erreichbar, alle Funktionen mit festem `search_path`, nur `widget_data`/`widget_reminders` für `anon`. Über HTTP mit dem publishable Key: Tabelle lesen → `permission denied`, Registrierung → `signup_disabled`, `share_gym_days` als anon → `permission denied`, `widget_data` mit falschem Code → `null`.
+- **Achtung bei neuen Tabellen/Funktionen:** Die Standard-Rechte (default privileges) in `public` geben `anon` und `authenticated` automatisch **alle** Rechte auf neue Tabellen, Sequenzen und Funktionen. Deshalb in jeder Migration `revoke all … from anon, authenticated` (Tabellen) bzw. `revoke execute … from public, anon, authenticated` (Funktionen) und dann gezielt `grant`.
 - **19.12.2026 (nach Migration 10):** keine neuen Hinweise.
 - **19.12.2026 (nach Migration 9):** neu und **beabsichtigt**: WARN „anon …“ und „authenticated kann SECURITY-DEFINER-Funktion ausführen“ für `widget_reminders` (wie `widget_data`). Sonst unverändert.
 - **19.12.2026 (nach Migration 8):** neu und **beabsichtigt**: WARN „anon kann SECURITY-DEFINER-Funktion ausführen“ für `widget_data` (das Widget ist nicht angemeldet; ohne gültigen Code nur `null`), WARN „authenticated …“ für `create_widget_token`, `delete_widget_token`, `widget_token_created_at`, `widget_data`, INFO „RLS ohne Policy“ für `private.widget_tokens` (Zugriff absichtlich nur über die Funktionen).

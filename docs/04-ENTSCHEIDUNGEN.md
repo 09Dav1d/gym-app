@@ -27,7 +27,7 @@
 | 18.12.2026 | IDs als **UUID**, `user_id` per `auth.uid()`, 1 Eintrag pro Übung, Wochentage als Liste (ISO 1–7) | Offline-fähig, einfach für die App |
 | 18.12.2026 | Tage-Teilen über **SECURITY-DEFINER-Funktionen**; Advisor-Warnung bewusst akzeptiert | Nur so lassen sich Datumswerte teilen, ohne fremde Trainings-Zeilen sichtbar zu machen |
 | 18.12.2026 | Design: hell/dunkel **folgt dem iPhone**, Hauptfarbe **Blau**, App-Name **„Gym“**, **Apple-Stil** (klare Listen, große Titel, Tab-Leiste) | Wunsch des Nutzers (F-Design) |
-| 18.12.2026 | supabase-js **vom CDN (jsDelivr), Version gepinnt**, offline über Service Worker | Kein Build-Tool nötig; feste Version = keine Überraschungen |
+| 18.12.2026 | ~~supabase-js vom CDN (jsDelivr), Version gepinnt~~ → **20.12. ersetzt:** eigene Kopie im Repo (siehe unten) | Kein Build-Tool nötig; feste Version = keine Überraschungen |
 | 18.12.2026 | Veröffentlichung per **GitHub Actions**, nur Ordner `app/` | `docs/` ist Doku und soll nicht als Website erscheinen |
 | 18.12.2026 | Tabs **Training · Plan · Übersicht · Einstellungen** bestätigt | Nutzer |
 | 18.12.2026 | **Ein** Trainingsplan mit beliebig vielen Tagen (keine mehreren Pläne) | Nutzer; einfacher, passt zum bestehenden Schema |
@@ -81,4 +81,7 @@
 | 19.12.2026 | **Gemeinsame Übersicht (A10) gebaut:** dritter Reiter **„Gemeinsam“** in der Übersicht (nur **Jahresansicht**), nur sichtbar bei **gegenseitiger Freigabe**; sonst ausgeblendet (gespeicherte Ansicht fällt auf „Jahr“ zurück). Tage mit beiden = **Mischfarbe** (`color-mix`, je zur Hälfte). **Jede Person wählt beide Farben** (eigene = Kästchen-Farbe A14, `partner_color` neu, Standard Lila; gleiche Farbe → die zwei tauschen). **Name der anderen Person selbst eingetragen** (`partner_name`, leer = „Partner“). Legende = Zählung „Du · Name · Beide“ | Nutzer (F-Beide-Tage, F-Gemeinsam-Details); Tausch + Legende als Zählung: Claude |
 | 19.12.2026 | Die zwei Konten (Nutzer + zweite Person) sind die **endgültigen Konten** | Nutzer |
 | 19.12.2026 | Gemeinsame Übersicht **nur in der App**, nicht im Widget (ändert F-Gemeinsam vom 18.12.: „App und Widget“) | Nutzer (F-Gemeinsam-Widget) |
+| 20.12.2026 | supabase-js **als eigene Datei im Repo** (`app/vendor/supabase-js-2.120.1.js`, offizielle UMD-Fassung aus dem npm-Paket, sha512 mit npm verglichen, MIT-Lizenz daneben) statt vom CDN; **Content-Security-Policy** als Meta-Tag in `index.html`: nur eigene Dateien, Verbindungen nur zu Supabase + `raw.githubusercontent.com`, keine Inline-Styles (Farbkreise jetzt per CSS-Regel). Ersetzt die CDN-Entscheidung vom 18.12. | Nutzer (F-CDN); ein gehackter fremder Server könnte sonst Code mit dem Login ausführen |
+| 20.12.2026 | Advisor **„Leaked Password Protection“** bleibt aus | Laut Supabase-Doku nur im Pro-Plan; App muss kostenlos bleiben. Ausgleich: lange, nur hier benutzte Passwörter |
+| 20.12.2026 | `share_gym_days` darf weiter per `true/false` verraten, ob es zu einer E-Mail ein Konto gibt | Nur für angemeldete Personen; geschlossener Kreis mit 2 Konten, Registrierung aus |
 | 19.12.2026 | **Gemeinsame Ansicht** (A10: Teilen, zwei Farben, Entwürfe „beide waren da“) wird **später** gebaut, wenn die zweite Person ein Konto bekommt | Nutzer; dann echt testbar |

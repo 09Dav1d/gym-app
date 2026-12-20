@@ -60,7 +60,10 @@
 - **19.12.2026:** Zweites Konto angelegt (Nutzer) – beide Konten sind die **endgültigen**. Entwürfe „beide waren da“ gezeigt → **Mischfarbe**. Geklärt: jede Person wählt beide Farben, Reiter erscheint bei gegenseitiger Freigabe, Name selbst eintragen. **Gemeinsame Übersicht gebaut (v0.8.0, `gym-v16`; Kommentar-Fix `gym-v17`):** Migration 10 (`partner_color`, `partner_name`, `view_mode` + `shared`) eingespielt, Advisors ohne neue Hinweise. Neu `js/sharing.js`, `js/views/share.js`; Übersicht mit drittem Reiter „Gemeinsam“ (Jahr, drei Farben, Legende mit Zählung). Getestet (375×812, hell/dunkel): Eingabeprüfung (ungültig, unbekannt, eigene E-Mail → nichts gespeichert), Ansicht mit lokal vorgetäuschtem Partner, Rückfall ohne Freigabe, dann **echt mit beiden Konten** (zweiter Tab unter `127.0.0.1`): gegenseitig geteilt ✅, Konto 1 „Du 22 · [Name] 1 · Beide 1“, Konto 2 „Du 1 · [Name] 22 · Beide 1“ mit eigenen Farben ✅. Ansicht von Konto 1 wieder auf „Monat“.
 - **19.12.2026:** F-Gemeinsam-Widget geklärt: gemeinsame Übersicht **nur in der App**, Widget bleibt wie es ist.
 - **Offen (Nutzer):** gemeinsame Übersicht und Phase 8 (Erinnerung) auf dem iPhone prüfen.
-- **Nächster Schritt:** Phase 9 (Sicherheits-Review, Feinschliff) – Aufwand **hoch**.
+- **20.12.2026:** **Sicherheits-Review (Phase 9) gemacht** – keine ernste Lücke. Geprüft: Repo + kompletter Git-Verlauf (keine Schlüssel, nur publishable Key, nur noreply-Adresse), alle 10 Migrationen, Live-Datenbank (RLS, Rechte, Funktionen), Advisors, Auth-Einstellungen + Angriffe über HTTP als `anon`, App-Code (XSS: alle Namen laufen durch `esc()`), Service Worker (cacht keine Supabase-Antworten), Abmelden/Kontowechsel (lokaler Speicher wird geleert), Widget (Code nur im Keychain, POST statt URL). Kleine Punkte → neue Fragen F-CDN, F-Verlauf in `05-…`. „Leaked Password Protection“ nur im Pro-Plan → akzeptiert.
+- **20.12.2026:** **F-CDN umgesetzt (v0.8.1, `gym-v18`):** supabase-js 2.120.1 liegt jetzt in `app/vendor/` (UMD aus dem npm-Paket, sha512 mit npm geprüft, Lizenz daneben), `index.html` lädt sie per `<script defer>` vor `app.js`; Content-Security-Policy im `<head>` (nur eigene Dateien; Verbindungen nur Supabase + GitHub-Raw; keine Inline-Styles → Farbkreise per CSS-Regel `.swatch[data-color=…]`); Service Worker cacht nur noch eigene Dateien. Im Browser getestet (abgemeldet): Bibliothek lädt aus `vendor/`, keine CSP-Fehler, Login-Anfrage erreicht Supabase (falsches Test-Passwort → „E-Mail oder Passwort ist falsch.“), jsDelivr wird blockiert, Widget-Skript von GitHub ladbar, alle 8 Farbkreise haben ihre Farbe. Danach **angemeldet getestet** (Nutzer hat sich angemeldet; 375×812): Abgleich lädt Plan + Trainings, keine CSP-Meldungen, Plan/Übersicht/Diagramm ok, Reiter „Gemeinsam“ (RPC `shared_gym_days`) ok, Farbkreise in Einstellungen + Gemeinsam sichtbar, Farbe Grün → in Supabase ✅ → zurück auf Blau, Widget-Seite zeigt „Aktiv seit …“ (RPC ok). Ausgangszustand wiederhergestellt (Blau, Ansicht Jahr). v0.8.1 gepusht.
+- **Beobachtung (vorhanden schon vor v0.8.1, nicht dringend):** Ist die Anmeldung abgelaufen (Login-Seite sichtbar), versucht der Abgleich trotzdem weiter hochzuladen → Supabase lehnt als `anon` ab (Konsole: „permission denied“). Harmlos (RLS schützt), aber unnötig – beim Feinschliff ansehen.
+- **Nächster Schritt:** v0.8.1 auf dem iPhone öffnen (Einstellungen → „Version 0.8.1“); F-Verlauf beantworten; Testdaten löschen (nach SQL-Übungen 1–4); 1–2 Wochen echt testen.
 
 ---
 
@@ -178,6 +181,8 @@
 ## Phase 9 – Testen, Sicherheit, Feinschliff
 **Aufwand:** hoch · **Tools:** `/security-review`, `/code-review`, Supabase-Advisors, eingebauter Browser
 
-- [ ] Sicherheits-Review (RLS, Widget-Token, keine Geheimnisse im Repo; Advisor „Leaked Password Protection“ prüfen)
+- [x] Sicherheits-Review (RLS, Widget-Token, keine Geheimnisse im Repo; Advisor „Leaked Password Protection“ geprüft → nur Pro-Plan, akzeptiert) – 20.12.
+- [x] F-CDN: supabase-js im Repo + Content-Security-Policy (v0.8.1) – 20.12.
+- [ ] F-Verlauf (wartet auf Antwort)
 - [ ] Test mit echten Trainings über 1–2 Wochen
 - [ ] Deine Wunschliste für Verbesserungen sammeln

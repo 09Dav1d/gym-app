@@ -33,6 +33,13 @@
 |---|---|---|---|
 | F-Unschärfe | Was zeigt die Testseite in der Home-Bildschirm-App? | – | ✅ Nicht mehr nötig: Nutzer sah, dass Unterseiten seit v0.2.3 scharf sind, nur die Plan-Startseite nicht → Ursache gefunden, Fix v0.2.5 – 18.12. |
 
+## Aus dem Sicherheits-Review (Phase 9, 20.12.2026)
+
+| ID | Frage | Vorschlag | Antwort |
+|---|---|---|---|
+| F-CDN | supabase-js wird beim Start von **jsDelivr** (fremder Server) geladen – ohne Prüfsumme. Würde jsDelivr gehackt, liefe fremder Code mit deinem Login in der App. Datei selbst ins Repo legen (`app/vendor/`) + Content-Security-Policy (erlaubt nur noch eigene Dateien + Supabase)? | Ja: Datei ins Repo, CSP-Meta-Tag. Gleiche Version 2.120.1, kein Build-Tool nötig | ✅ **Ja, umsetzen** – umgesetzt in v0.8.1 (`gym-v18`) – 20.12. |
+| F-Verlauf | Im **Git-Verlauf** (Commit `ac27685`, öffentlich) stehen noch zwei **Vornamen** aus einer Testnotiz (in der aktuellen Datei schon entfernt). Verlauf umschreiben (Force-Push) oder so lassen? | So lassen: nur Vornamen, kein Nachname/E-Mail; Umschreiben ist aufwendig und fehleranfällig | |
+
 ## Vor Phase 4–8 klären
 
 | ID | Frage | Vorschlag | Antwort |

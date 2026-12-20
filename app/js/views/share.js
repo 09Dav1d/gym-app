@@ -187,7 +187,6 @@ function swatches(id, label) {
   return `
     <div class="swatches" id="swatches-${id}" role="radiogroup" aria-label="${esc(label)}">
       ${BOX_COLORS.map((c) => `
-        <button type="button" class="swatch" role="radio" data-color="${c.id}"
-                style="--swatch: var(--box-${c.id})" aria-label="${esc(c.name)}" aria-checked="false"></button>`).join('')}
+        <button type="button" class="swatch" role="radio" data-color="${c.id}" aria-label="${esc(c.name)}" aria-checked="false"></button>`).join('')}
     </div>`;
 }
