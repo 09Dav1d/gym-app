@@ -64,7 +64,9 @@
 - **20.12.2026:** **F-CDN umgesetzt (v0.8.1, `gym-v18`):** supabase-js 2.120.1 liegt jetzt in `app/vendor/` (UMD aus dem npm-Paket, sha512 mit npm geprüft, Lizenz daneben), `index.html` lädt sie per `<script defer>` vor `app.js`; Content-Security-Policy im `<head>` (nur eigene Dateien; Verbindungen nur Supabase + GitHub-Raw; keine Inline-Styles → Farbkreise per CSS-Regel `.swatch[data-color=…]`); Service Worker cacht nur noch eigene Dateien. Im Browser getestet (abgemeldet): Bibliothek lädt aus `vendor/`, keine CSP-Fehler, Login-Anfrage erreicht Supabase (falsches Test-Passwort → „E-Mail oder Passwort ist falsch.“), jsDelivr wird blockiert, Widget-Skript von GitHub ladbar, alle 8 Farbkreise haben ihre Farbe. Danach **angemeldet getestet** (Nutzer hat sich angemeldet; 375×812): Abgleich lädt Plan + Trainings, keine CSP-Meldungen, Plan/Übersicht/Diagramm ok, Reiter „Gemeinsam“ (RPC `shared_gym_days`) ok, Farbkreise in Einstellungen + Gemeinsam sichtbar, Farbe Grün → in Supabase ✅ → zurück auf Blau, Widget-Seite zeigt „Aktiv seit …“ (RPC ok). Ausgangszustand wiederhergestellt (Blau, Ansicht Jahr). v0.8.1 gepusht.
 - **Beobachtung (vorhanden schon vor v0.8.1, nicht dringend):** Ist die Anmeldung abgelaufen (Login-Seite sichtbar), versucht der Abgleich trotzdem weiter hochzuladen → Supabase lehnt als `anon` ab (Konsole: „permission denied“). Harmlos (RLS schützt), aber unnötig – beim Feinschliff ansehen.
 - **20.12.2026:** Nutzer: **v0.8.1 läuft auf dem iPhone** ✅ (Einstellungen zeigt „Version 0.8.1“).
-- **Nächster Schritt:** F-Verlauf beantworten (Vorschlag: so lassen); Testdaten löschen (nach SQL-Übungen 1–4); 1–2 Wochen echt testen.
+- **20.12.2026:** Nutzer: App ist **final**, ab jetzt private Nutzung. Auf Wunsch **Konto des Nutzers zurückgesetzt**: alle Trainings, Einträge, Plan-Tage und Übungen gelöscht (auch die eigenen Test-Einträge, nicht nur `TESTDATEN`). **Behalten:** Teilen mit der zweiten Person, Widget-Code, Einstellungen (Farben, Name, Erinnerung, 1×/2×). Konto der zweiten Person unverändert. Im Browser geprüft: Abgleich leert auch die lokale Kopie (Abgleich ersetzt immer alles), Server bleibt leer.
+- **Hinweis:** Erinnerung bleibt eingeschaltet, kommt aber erst wieder, sobald Plan-Tage mit Wochentagen angelegt sind. Widget zeigt bis zum ersten echten Training leere Kästchen.
+- **Nächster Schritt:** keiner geplant – App wird genutzt. Später möglich: Wunschliste/Feinschliff (z. B. Abgleich bei abgelaufener Anmeldung), SQL-Übungen mit echten Daten. F-Verlauf: so gelassen (Vorschlag); Testdaten löschen (nach SQL-Übungen 1–4); 1–2 Wochen echt testen.
 
 ---
 
@@ -88,10 +90,10 @@
 - [x] Migration 3: Freigabe der Gym-Tage (`day_shares`) + Funktion „Tage der anderen Person“ (nur bei gegenseitiger Freigabe, nur Datum)
 - [x] Selbst-Registrierung abschalten + eigenes Konto angelegt (Konto der zweiten Person: später)
 - [x] Testdaten eingespielt (markiert mit `TESTDATEN`; Bankdrücken bleibt absichtlich lange auf 60 kg → Testfall für Phase 5)
-- [ ] **Vor echter Nutzung:** Testdaten löschen – `delete from public.workouts where notes = 'TESTDATEN'; delete from public.plan_days where name in ('Oberkörper','Unterkörper') and user_id = …; delete from public.exercises where notes = 'TESTDATEN';` (Claude macht das nach Rückfrage)
+- [x] **Vor echter Nutzung:** Daten gelöscht – 20.12.: auf Wunsch des Nutzers **alle** Daten seines Kontos (Trainings, Plan-Tage, Übungen), nicht nur die mit `TESTDATEN` markierten
 - [x] Sicherheitstests (16 Fälle, zwei Test-Konten, zurückgerollt) – alle bestanden
 - [x] Supabase-Advisors prüfen (Sicherheit/Performance) – nur erwartete Hinweise, siehe `02-ARCHITEKTUR.md`
-- [ ] 🧠 SQL-Übungen 1–4 aus `docs/06-SQL-UEBUNGEN.md` (brauchen Testdaten)
+- [ ] 🧠 SQL-Übungen 1–4 aus `docs/06-SQL-UEBUNGEN.md` (optional; Testdaten sind weg → mit echten Daten, sobald ein paar Trainings da sind)
 
 ## Phase 2 – Web-App-Grundgerüst
 **Aufwand:** mittel–hoch · **Tools:** frontend-design, Context7 (supabase-js, PWA), eingebauter Browser
